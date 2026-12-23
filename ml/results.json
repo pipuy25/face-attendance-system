@@ -1,0 +1,104 @@
+{
+  "model": "buffalo_sc-v0.7-320-l2-v1",
+  "source": "synthetic",
+  "rows": [
+    {
+      "truth": "NV01",
+      "candidate": "NV01",
+      "score": 0.8204222917556763
+    },
+    {
+      "truth": "NV02",
+      "candidate": "NV02",
+      "score": 0.8023636341094971
+    },
+    {
+      "truth": "NV03",
+      "candidate": "NV03",
+      "score": 0.8208445906639099
+    },
+    {
+      "truth": null,
+      "candidate": "NV02",
+      "score": 0.6421691179275513
+    },
+    {
+      "truth": null,
+      "candidate": "NV01",
+      "score": 0.5480685234069824
+    },
+    {
+      "truth": null,
+      "candidate": "NV02",
+      "score": 0.6473292112350464
+    },
+    {
+      "truth": null,
+      "candidate": "NV01",
+      "score": 0.3918054699897766
+    }
+  ],
+  "sweep": [
+    {
+      "threshold": 0.45,
+      "false_accept": 3,
+      "false_reject": 0,
+      "wrong_id": 0,
+      "far": 0.75,
+      "frr": 0.0,
+      "correct_known": 3,
+      "known": 3,
+      "unknown": 4
+    },
+    {
+      "threshold": 0.6,
+      "false_accept": 2,
+      "false_reject": 0,
+      "wrong_id": 0,
+      "far": 0.5,
+      "frr": 0.0,
+      "correct_known": 3,
+      "known": 3,
+      "unknown": 4
+    },
+    {
+      "threshold": 0.7,
+      "false_accept": 0,
+      "false_reject": 0,
+      "wrong_id": 0,
+      "far": 0.0,
+      "frr": 0.0,
+      "correct_known": 3,
+      "known": 3,
+      "unknown": 4
+    },
+    {
+      "threshold": 0.81,
+      "false_accept": 0,
+      "false_reject": 1,
+      "wrong_id": 0,
+      "far": 0.0,
+      "frr": 0.3333333333333333,
+      "correct_known": 2,
+      "known": 3,
+      "unknown": 4
+    },
+    {
+      "threshold": 0.85,
+      "false_accept": 0,
+      "false_reject": 3,
+      "wrong_id": 0,
+      "far": 0.0,
+      "frr": 1.0,
+      "correct_known": 0,
+      "known": 3,
+      "unknown": 4
+    }
+  ],
+  "timing": {
+    "n": 70,
+    "p50_ms": 13.714099999560858,
+    "p95_ms": 50.064899999051704,
+    "queries_per_second": 46.79913004445537
+  }
+}

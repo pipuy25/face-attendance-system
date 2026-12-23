@@ -9,7 +9,7 @@ from time import perf_counter
 import numpy as np
 
 from .face import DEFAULT, MODEL_ID, Engine, match
-from .samples import dataset
+from .samples import DOI, archive, dataset, photo
 
 
 def summarize(rows, threshold):
@@ -53,9 +53,9 @@ def benchmark(engine, rounds=10):
                 )
     return {
         "model": MODEL_ID,
-        "source": "synthetic",
+        "source": DOI,
         "rows": rows,
-        "sweep": [summarize(rows, t) for t in (0.45, 0.60, DEFAULT, 0.81, 0.85)],
+        "sweep": [summarize(rows, t) for t in (0.05, 0.10, DEFAULT, 0.81, 0.85)],
         "timing": {
             "n": len(times),
             "p50_ms": float(np.percentile(times, 50)),
@@ -109,6 +109,35 @@ def operating_points(dev, test):
     return out
 
 
+def london_verification(engine):
+    """Disjoint identities for demo, threshold calibration and held-out verification."""
+    people = archive(0)[1]
+    if people != archive(3)[1] or people[:7] != tuple(f"{i:03}" for i in range(1, 8)):
+        raise ValueError("Unexpected identity split")
+
+    def pairs(group):
+        front = np.stack([engine.extract(photo(p, 0)) for p in group])
+        smile = np.stack([engine.extract(photo(p, 3)) for p in group])
+        scores = np.clip(front @ smile.T, -1, 1)
+        return [(float(scores[i, j]), i == j) for i, j in np.ndindex(scores.shape)]
+
+    dev, test = people[7:54], people[54:]
+    return {
+        "protocol": "neutral_front x smiling_front, ascending ID after demo",
+        "dev_people": len(dev),
+        "test_people": len(test),
+        "points": operating_points(pairs(dev), pairs(test)),
+    }
+
+
+def report_london(engine, rounds):
+    report = benchmark(engine, rounds)
+    # Keep per-probe predictions local to the live demo only.
+    del report["rows"]
+    report["verification"] = london_verification(engine)
+    return report
+
+
 def pairs_csv(engine, filename):
     import cv2
 
@@ -154,5 +183,5 @@ if __name__ == "__main__":
     parser.add_argument("--rounds", type=int, default=10)
     args = parser.parse_args()
     e = Engine()
-    report = pairs_csv(e, args.pairs) if args.pairs else benchmark(e, args.rounds)
+    report = pairs_csv(e, args.pairs) if args.pairs else report_london(e, args.rounds)
     print(json.dumps(report, indent=2))

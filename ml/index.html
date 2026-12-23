@@ -11,7 +11,7 @@ button.active,button:hover,.file:hover{background:white;color:#184dc4;box-shadow
 .grid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:20px;align-items:start}section{padding:23px;background:white;border:1px solid #dce4ef;border-radius:16px;box-shadow:0 4px 12px #16324b05}
 .value{font-weight:650;color:#1755db;font-size:39px;letter-spacing:-1px;font-variant-numeric:tabular-nums}input[type=range]{accent-color:#1d57db;width:100%;cursor:pointer;margin:12px 0 4px}
 .tags{gap:6px;margin:16px 0 6px}.tags button,.file{border:1px solid #d6e0ef;padding:8px 13px}.tags button.active{border-color:#2860db;background:#eff5ff}
-hr{border:0;border-top:1px solid #e5eaf1;margin:23px 0 19px}.portrait{background:url(/sheet) var(--x) var(--y)/400% 400%;width:46px;aspect-ratio:1;border-radius:9px;display:block;flex:none}.ref{display:flex;align-items:center;gap:7px;margin-top:12px}.ref b{margin-right:auto;font-size:14px}
+hr{border:0;border-top:1px solid #e5eaf1;margin:23px 0 19px}.portrait{object-fit:cover;width:46px;aspect-ratio:1;border-radius:9px;display:block;flex:none}.ref{display:flex;align-items:center;gap:7px;margin-top:12px}.ref b{margin-right:auto;font-size:14px}
 .primary{background:#1a53d4;color:white;width:100%;margin-top:19px}.primary:hover{background:#0f42b4;color:white}button:disabled{opacity:.6;cursor:wait}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:17px 0 20px}.stats div{padding:13px 16px;background:#f3f6fa;border-radius:10px}.stats b{display:block;font-size:26px;font-weight:650;font-variant-numeric:tabular-nums}
 .row{display:grid;grid-template-columns:1.05fr 1.25fr .85fr;align-items:center;gap:18px;padding:9px 0;border-top:1px solid #e8edf4;font-size:14px}.head{color:#526880;border:none;padding-top:0;font-size:13px}.entry{justify-content:flex-start}.rail{position:relative;flex:1;height:7px;border-radius:8px;background:#e7edf6}.rail i{display:block;height:100%;background:#3266db;border-radius:8px}.rail:after{position:absolute;left:var(--t);content:"";height:15px;top:-4px;border-left:2px solid #112742}.num{font-variant-numeric:tabular-nums}.ok,.err{padding:4px 10px;background:#e6f7f0;color:#006747;border-radius:7px;width:fit-content;font-weight:600;font-size:13px}.err{color:#ab3225;background:#ffede8}
@@ -20,15 +20,15 @@ hr{border:0;border-top:1px solid #e5eaf1;margin:23px 0 19px}.portrait{background
 [hidden]{display:none!important}@media(max-width:900px){.grid{grid-template-columns:1fr}.line{align-items:start;flex-direction:column}.ref{display:inline-flex;flex-wrap:wrap;margin-right:14px}.ref b{display:none}.ref .portrait{width:32px}nav small{display:none}}@media(max-width:580px){main,nav{padding:0 12px}section{padding:14px}.stats div{padding:8px}.stats small{font-size:12px}.stats b{font-size:21px}.row{gap:6px;grid-template-columns:1.1fr .65fr .9fr}.entry{gap:7px}.rail{display:none}.portrait{width:31px}.ok,.err{padding:3px 5px}h1{font-size:26px}}
 </style>
 <header><nav><strong><svg width="32" height="32" fill="none" stroke="#57e6c3" stroke-width="2.3" stroke-linecap="round" viewBox="0 0 32 32"><path d="M3 10V5Q3 3 5 3H10 M22 3H27Q29 3 29 5V10M29 22V27Q29 29 27 29H22M10 29H5Q3 29 3 27V22 M11 12v2M21 12v2M10 20Q16 26 22 20"/></svg>Face Lab</strong><small>InsightFace &nbsp; / &nbsp; buffalo_sc &nbsp; / &nbsp; ONNX Runtime</small><span><span class="dot">●</span>CPU cục bộ</span></nav></header>
-<main><div class="line"><div><h1>Thử nghiệm nhận diện khuôn mặt</h1><p class="sub">Chấm công bằng khuôn mặt &nbsp; / &nbsp; Mô-đun ML của Vũ Anh Tuấn</p></div><div class="tabs"><button class="active" id="synthetic">Ảnh mô phỏng</button><button id="personal">Ảnh của bạn</button></div></div>
+<main><div class="line"><div><h1>Thử nghiệm nhận diện khuôn mặt</h1><p class="sub">Chấm công bằng khuôn mặt &nbsp; / &nbsp; Mô-đun ML của Vũ Anh Tuấn</p></div><div class="tabs"><button class="active" id="london">Ảnh người thật</button><button id="personal">Ảnh của bạn</button></div></div>
 <div class="grid"><section><h2>Ngưỡng nhận diện</h2><div class="value" id="val">0,70</div>
 <p class="sub">Chấp nhận nếu điểm cosine lớn hơn hoặc bằng ngưỡng.</p>
 <input aria-label="Ngưỡng cosine" id="threshold" type="range" min="0" max="100" value="70"><div class="entry" style="justify-content:space-between"><small>0,00</small><small>1,00</small></div>
-<div class="tags"><button data-t="45">0,45</button><button data-t="70">0,70</button><button data-t="81">0,81</button><button data-t="85">0,85</button></div>
-<div id="left"><hr><h2>Mẫu đăng ký</h2><small>Ba góc chụp cho mỗi nhân viên giả lập.</small><div id="refs"></div><button class="primary" id="run">Chạy lại mô hình</button></div>
+<div class="tags"><button data-t="5">0,05</button><button data-t="10">0,10</button><button data-t="70">0,70</button><button data-t="81">0,81</button></div>
+<div id="left"><hr><h2>Mẫu đăng ký</h2><small>Mỗi hồ sơ gồm ba góc chụp của một người.</small><div id="refs"></div><button class="primary" id="run">Chạy lại mô hình</button></div>
 <div id="privacy" hidden><hr><h2>Quyền riêng tư</h2><p class="sub">Ảnh được xử lý trên máy này. Mỗi lần so khớp tạo lại mẫu trong RAM. Bấm xóa sau khi thử. Không dùng để xác thực chấm công thật.</p></div>
 </section>
-<section id="sample"><div class="entry" style="justify-content:space-between;flex-wrap:wrap"><h2>Kết quả đối chiếu</h2><small id="time"></small></div><p class="sub">7 ảnh thử riêng biệt, gồm 3 nhân viên và 4 người lạ.</p>
+<section id="sample"><div class="entry" style="justify-content:space-between;flex-wrap:wrap"><h2>Kết quả đối chiếu</h2><small id="time"></small></div><p class="sub">7 ảnh cười chính diện, gồm 3 người đã đăng ký và 4 khách.</p>
 <div class="stats"><div><small>Nhận đúng ID</small><b id="correct">—</b></div><div><small>Nhận nhầm người lạ</small><b id="fa">—</b></div><div><small>Từ chối nhầm</small><b id="fr">—</b></div></div>
 <div class="row head"><span>Nhãn thật</span><span>Điểm cao nhất</span><span>Quyết định</span></div><div id="rows"></div><p id="msg" role="status"></p></section>
 <section id="custom" hidden><h2>So khớp một người</h2><p class="sub">Chọn 3–5 ảnh đăng ký của cùng một người rồi thêm 1 ảnh kiểm tra ở cuối. Có thể dùng camera hoặc chọn tệp lần lượt. Kiểm tra thứ tự trước khi chạy.</p>
@@ -37,11 +37,11 @@ hr{border:0;border-top:1px solid #e5eaf1;margin:23px 0 19px}.portrait{background
 <button id="cam">Bật camera</button><button id="capture" hidden>Chụp</button><button id="clear">Xóa và tắt camera</button>
 <div><video id="video" muted autoplay playsinline hidden></video></div>
 <div id="tray"></div><button id="verify">So khớp ảnh cuối</button><div id="reply" role="status"></div></section></div>
-<footer class="sub">Ngưỡng 0,70 dùng để minh họa trên ảnh do AI tạo. Điểm cosine biểu thị độ tương đồng, không phải xác suất nhận đúng.</footer></main>
+<footer class="sub">Ảnh nghiên cứu từ <a href="https://doi.org/10.6084/m9.figshare.5047666.v5" target="_blank" rel="noreferrer">Face Research Lab London Set</a> của Lisa DeBruine và Benedict Jones, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>. Các mã NV chỉ phục vụ minh họa. Điểm cosine biểu thị độ tương đồng, không phải xác suất nhận đúng.</footer></main>
 <script>
-const $=s=>document.getElementById(s), fmt=(n,d=2)=>n.toFixed(d).replace('.',','),face=(x,y)=>'<span class="portrait" style="--x:'+100*x/3+'%;--y:'+100*y/3+'%"></span>';
+const $=s=>document.getElementById(s), fmt=(n,d=2)=>n.toFixed(d).replace('.',','),face=(x,y)=>'<img class="portrait" alt="" src="/portrait/'+y+'/'+x+'">';
 let rows=[],pics=[],stream=null,check=null,version=0;
-for(let i=0;i<3;i++)$('refs').innerHTML+='<div class="ref"><b>NV0'+(i+1)+'</b>'+[0,1,2].map(x=>face(x,i)).join('')+'</div>';
+function showReferences(){if(!$('refs').children.length){for(let i=0;i<3;i++)$('refs').innerHTML+='<div class="ref"><b>NV0'+(i+1)+'</b>'+[0,1,2].map(x=>face(x,i)).join('')+'</div>';}}
 function draw(){
 let t=Number($('threshold').value)/100;$('val').textContent=fmt(t); document.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('active',b.dataset.t==t*100));
 if(check)$('reply').textContent=(check.score>=t?'Khớp mẫu':'Không khớp')+'  /  '+fmt(check.score,4)+'  /  '+fmt(check.ms,1)+' ms';
@@ -51,17 +51,17 @@ $('rows').innerHTML=rows.map((r,i)=>{
 let id=r.score>=t?r.candidate:null,good=id===r.truth;
 if(r.truth){if(!id)fr++;else if(good)ok++;else wrong++}else if(id)fa++;
 return '<div class="row"><div class="entry">'+(i<3?face(3,i):face(i-3,3))+(r.truth||'Khách '+(i-2))+'</div><div class="entry"><div class="rail" style="--t:'+100*t+'%"><i style="width:'+Math.max(0,r.score*100)+'%"></i></div><span class="num">'+fmt(r.score,3)+'</span></div><span class="'+(good?'ok':'err')+'">'+(id||'Từ chối')+'</span></div>'}).join('');
-$('correct').textContent=ok+' / 3';$('fa').textContent=fa+' / 4';$('fr').textContent=fr+' / 3';$('msg').textContent=fa+fr+wrong?'Có '+(fa+fr+wrong)+' quyết định sai. Thử thay đổi ngưỡng và quan sát các dòng màu đỏ.':'Cả 7 quyết định khớp nhãn mô phỏng. Cần thêm dữ liệu độc lập để đánh giá thực tế.';
+$('correct').textContent=ok+' / 3';$('fa').textContent=fa+' / 4';$('fr').textContent=fr+' / 3';$('msg').textContent=fa+fr+wrong?'Có '+(fa+fr+wrong)+' quyết định sai. Thử thay đổi ngưỡng và quan sát các dòng màu đỏ.':'Cả 7 quyết định khớp nhãn. Đây là mẫu nhỏ chụp trong điều kiện kiểm soát.';
 }
 $('threshold').oninput=draw;document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{$('threshold').value=b.dataset.t;draw()});
 async function run(){
-$('run').disabled=true;$('msg').textContent='Đang trích đặc trưng từ 16 ảnh…';
-try{const res=await fetch('/sample');if(!res.ok)throw Error();let data=await res.json();rows=data.rows;$('time').textContent='Trung vị '+fmt(data.timing.p50_ms,1)+' ms / lượt';draw()}catch{$('msg').textContent='Không chạy được mô hình. Kiểm tra cửa sổ máy chủ và thử lại.'}finally{$('run').disabled=false}}
+$('run').disabled=true;$('msg').textContent='Đang chuẩn bị 16 ảnh. Lần đầu cần tải khoảng 136 MB từ Figshare…';
+try{const res=await fetch('/sample');if(!res.ok)throw Error();let data=await res.json();rows=data.rows;showReferences();$('time').textContent='Trung vị '+fmt(data.timing.p50_ms,1)+' ms / lượt';draw()}catch{$('msg').textContent='Kiểm tra kết nối Figshare và nhật ký máy chủ, sau đó tải lại trang.'}finally{$('run').disabled=false}}
 $('run').onclick=run;run();
 function stop(){stream?.getTracks().forEach(t=>t.stop());stream=null;$('video').srcObject=null;$('capture').hidden=$('video').hidden=true;$('cam').textContent='Bật camera'}
 function reset(){version++;stop();pics=[];check=null;$('tray').replaceChildren();$('images').value='';$('consent').checked=false;$('reply').textContent=''}
-function mode(p){reset();$('personal').classList.toggle('active',p);$('synthetic').classList.toggle('active',!p);$('sample').hidden=$('left').hidden=p;$('custom').hidden=$('privacy').hidden=!p}
-$('personal').onclick=()=>mode(true);$('synthetic').onclick=()=>mode(false);$('clear').onclick=reset;window.onpagehide=reset;$('consent').onchange=()=>{if(!$('consent').checked)reset()};
+function mode(p){reset();$('personal').classList.toggle('active',p);$('london').classList.toggle('active',!p);$('sample').hidden=$('left').hidden=p;$('custom').hidden=$('privacy').hidden=!p}
+$('personal').onclick=()=>mode(true);$('london').onclick=()=>mode(false);$('clear').onclick=reset;window.onpagehide=reset;$('consent').onchange=()=>{if(!$('consent').checked)reset()};
 function allowed(){if($('consent').checked)return true;$('reply').textContent='Cần xác nhận sự đồng ý trước khi dùng ảnh.';return false}
 function add(el){if(!allowed())return;if(pics.length>=6){$('reply').textContent='Tối đa 6 ảnh.';return}
 let w=el.videoWidth||el.width,h=el.videoHeight||el.height;if(!w)return;let c=document.createElement('canvas'),s=Math.min(1,960/Math.max(w,h));c.width=w*s;c.height=h*s;c.getContext('2d').drawImage(el,0,0,c.width,c.height);

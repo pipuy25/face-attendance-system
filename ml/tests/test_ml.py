@@ -93,3 +93,21 @@ def test_leakage(tmp_path):
     f.write_text("split,left,right\ndev,A/0.png,A/1.png\ntest,A/1.png,A/2.png\n")
     with pytest.raises(ValueError, match="both splits"):
         pairs_csv(Echo(), f)
+
+
+def test_cache_integrity(tmp_path, monkeypatch):
+    from hashlib import sha256
+    from io import BytesIO
+
+    from ml import samples
+
+    monkeypatch.setattr(samples, "CACHE", tmp_path)
+    (tmp_path / "123.zip").write_bytes(b"corrupt")
+    monkeypatch.setattr(samples, "urlopen", lambda *a, **k: BytesIO(b"wrong"))
+    digest = sha256(b"valid").hexdigest()
+    with pytest.raises(ValueError, match="checksum"):
+        samples.fetch(123, digest)
+    monkeypatch.setattr(samples, "urlopen", lambda *a, **k: BytesIO(b"valid"))
+    assert samples.fetch(123, digest).read_bytes() == b"valid"
+    monkeypatch.setattr(samples, "urlopen", None)
+    assert samples.fetch(123, digest).read_bytes() == b"valid"

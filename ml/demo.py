@@ -9,14 +9,14 @@ from time import perf_counter
 
 import numpy as np
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from PIL import Image, ImageOps, UnidentifiedImageError
 from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .evaluate import benchmark
 from .face import ROOT, Engine, FaceError, match
-from .samples import SHEET
+from .samples import demo_photos
 
 
 @asynccontextmanager
@@ -56,9 +56,17 @@ def home():
     return FileResponse(ROOT / "index.html")
 
 
-@app.get("/sheet")
-def sheet():
-    return FileResponse(SHEET)
+@app.get("/portrait/{row}/{column}")
+def portrait(row: int, column: int):
+    if not (0 <= row < 4 and 0 <= column < 4):
+        raise HTTPException(404, "no_photo")
+    with app.state.lock:
+        data = demo_photos()[row][column]
+    return Response(
+        data,
+        media_type="image/jpeg",
+        headers={"Cross-Origin-Resource-Policy": "same-origin"},
+    )
 
 
 @app.get("/sample")

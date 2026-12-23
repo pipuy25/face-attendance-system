@@ -9,8 +9,9 @@ import pytest
 from fastapi.testclient import TestClient
 
 from ml.demo import app
+from ml.evaluate import london_verification
 from ml.face import FaceError, match
-from ml.samples import dataset
+from ml.samples import DOI, dataset, demo_photos
 
 pytestmark = pytest.mark.skipif(
     os.getenv("RUN_FACE_MODEL") != "1",
@@ -48,6 +49,7 @@ def test_two_faces(client):
 def test_demo(client):
     assert client.get("/").status_code == 200
     data = client.get("/sample").json()
+    assert data["source"] == DOI
     assert len(data["rows"]) == 7
     assert data["sweep"][0]["false_accept"] == 3
     assert data["sweep"][3]["false_reject"] == 1
@@ -78,3 +80,27 @@ def test_upload(client):
     assert response["score"] > 0.7 and set(response) == {"ms", "score"}
     images[-1] = images[0]
     assert client.post("/verify", json=payload).json()["detail"] == "same_probe"
+
+
+def test_portraits(client):
+    assert client.get("/portrait/4/0").status_code == 404
+    assert client.get("/portrait/0/-1").status_code == 404
+    unique = set()
+    for i, row in enumerate(demo_photos()):
+        for j, original in enumerate(row):
+            r = client.get(f"/portrait/{i}/{j}")
+            assert r.headers["content-type"] == "image/jpeg"
+            assert r.headers["cache-control"] == "no-store"
+            assert r.content == original
+            unique.add(original)
+    assert len(unique) == 16
+
+
+def test_london_verification(client):
+    result = london_verification(app.state.engine)
+    assert (result["dev_people"], result["test_people"]) == (47, 48)
+    for point in result["points"]:
+        assert point["dev_negative"] == 2162 and point["test_negative"] == 2256
+        assert point["test_positive"] == 48
+        assert point["dev_far"] <= point["target_far"]
+        assert 0 <= point["test_tar"] <= 1 and 0 <= point["test_far"] <= 1

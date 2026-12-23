@@ -4,7 +4,7 @@
 
 ## Chạy nhanh trên Windows
 
-Giải nén trước. Nhấp đúp **ml/Chay-demo.cmd** trên máy có Python 3.11 hoặc 3.12. Nếu có uv, trình chạy dùng uv để tạo môi trường Python 3.11. Lần đầu cần mạng để tải thư viện và trọng số. Cửa sổ trình duyệt mở tại http://127.0.0.1:8765/ khi mô hình sẵn sàng. Giữ cửa sổ lệnh trong lúc thuyết trình. Nhấn Ctrl+C để dừng.
+Giải nén trước. Nhấp đúp **ml/Chay-demo.cmd** trên máy có Python 3.11 hoặc 3.12. Nếu có uv, trình chạy dùng uv để tạo môi trường Python 3.11. Lần đầu cần mạng để tải thư viện, trọng số và 4 tệp ảnh nghiên cứu (khoảng 136 MB). Cửa sổ trình duyệt mở tại http://127.0.0.1:8765/ khi mô hình sẵn sàng. Giữ cửa sổ lệnh trong lúc thuyết trình. Nhấn Ctrl+C để dừng.
 
 Nếu máy không tải được trọng số tự động, tải [buffalo_sc.zip chính thức](https://github.com/deepinsight/insightface/releases/download/v0.7/buffalo_sc.zip) về ml/.cache/buffalo_sc.zip. Mã kiểm tra SHA-256 trước khi giải nén. Không đóng gói trọng số trong Git. [Điều kiện của InsightFace](https://pypi.org/project/insightface/2.2/) giới hạn trọng số được cung cấp cho nghiên cứu phi thương mại.
 
@@ -37,14 +37,31 @@ python -m ml.evaluate
 python -m ml.demo
 ~~~
 
-Khi bỏ RUN_FACE_MODEL, pytest chạy 17 ca logic và bỏ qua 6 ca mô hình thật. Bộ CI gốc chỉ chạy pytest trong backend. Nhóm có thể thêm bước cài ml/requirements.txt và chạy python -m pytest ml/tests từ thư mục gốc. Để chạy tích hợp trên CI, cần cho phép tải trọng số chính thức và đặt RUN_FACE_MODEL=1.
+Khi bỏ RUN_FACE_MODEL, pytest chạy 18 ca logic và bỏ qua 8 ca mô hình thật. Bộ CI gốc chỉ chạy pytest trong backend. Nhóm có thể thêm bước cài ml/requirements.txt và chạy python -m pytest ml/tests từ thư mục gốc. Để chạy tích hợp trên CI, cần cho phép tải dữ liệu Figshare và trọng số chính thức và đặt RUN_FACE_MODEL=1.
+
+## Nguồn ảnh và quyền riêng tư
+
+Dữ liệu lấy từ [Face Research Lab London Set v5](https://doi.org/10.6084/m9.figshare.5047666.v5), Lisa DeBruine và Benedict Jones (2017), Figshare. [Danh mục NLM](https://datasetcatalog.nlm.nih.gov/dataset?q=0002903640) ghi giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) và xác nhận 102 người trưởng thành đã ký đồng ý cho dùng ảnh trong nghiên cứu và minh họa. Mã NV và vai trò khách chỉ phục vụ bài tập.
+
+Khi mở trang, trình chạy lấy các tệp ZIP neutral_front, neutral_left_3quarter, neutral_right_3quarter và smiling_front từ Figshare, kiểm tra SHA-256 và lưu cục bộ trong thư mục bị Git bỏ qua `ml/.cache/london/`. Mã đọc JPEG gốc trong ZIP. Giao diện hiển thị ảnh thu nhỏ. Các lần mở sau có thể dùng bộ nhớ đệm ngoại tuyến. Muốn xóa ảnh, dừng máy chủ và xóa riêng thư mục đó. Không đưa ảnh, ZIP hay vector cá nhân lên GitHub. Kết quả công khai chỉ có số liệu tổng hợp.
 
 ## Cách đọc demo
 
-- **Ảnh mô phỏng** dùng 16 ảnh do OpenAI ImageGen tạo trong assets/synthetic.png. Hàng 1–3 ứng với NV01–03. Mỗi người có 3 ảnh đầu để đăng ký, ảnh cuối để thử. Hàng 4 là 4 khách giả định. Mỗi lần bấm Chạy lại mô hình, máy thực hiện lại suy luận. Thanh trượt chỉ áp dụng lại ngưỡng trên các điểm vừa tính.
+- **Ảnh người thật** dùng 16 ảnh của 7 người đầu theo mã tăng dần. Ba người đầu mỗi người có ba ảnh đăng ký (chính diện, nghiêng trái, nghiêng phải, cùng biểu cảm trung tính). Bảy ảnh cười chính diện dùng để thử, gồm ba người đã đăng ký và bốn khách. Mỗi lần bấm Chạy lại mô hình, máy thực hiện lại suy luận. Thanh trượt áp dụng lại ngưỡng trên các điểm vừa tính.
 - **Ảnh của bạn** so khớp với một hồ sơ tạm. Sau khi được người trong ảnh đồng ý, chọn hoặc chụp 3–5 ảnh đăng ký khác nhau rồi thêm 1 ảnh thử riêng ở cuối. Chụp chính diện và hơi nghiêng, đủ sáng, mỗi ảnh một mặt. Kiểm tra thứ tự ảnh, bấm So khớp ảnh cuối. Thử lại bằng nút Xóa và tắt camera. Khi trình duyệt không hỗ trợ camera hãy chọn ảnh JPEG, PNG hoặc WebP. Ảnh được gửi đến máy chủ cục bộ và không được ứng dụng ghi ra đĩa. Chỉ dùng trên máy cá nhân. Chưa có chống giả mạo.
-- **results.json** lưu một lần đo trên Windows, Intel Core i5-14600KF, Python 3.11.17. 70 lượt đo là 7 ảnh lặp 10 vòng sau đăng ký. Đo từ trích đặc trưng tới so khớp trên 3 mẫu trong RAM. Không tính HTTP, camera hay CSDL. p50 13,71 ms, p95 50,06 ms, thông lượng tuần tự 46,80 lượt/s. Máy khác có thể cho thời gian khác.
-- Ở ngưỡng 0,45 có 3/4 khách bị nhận nhầm. Ở ngưỡng 0,70 cả 7 quyết định khớp nhãn mô phỏng. Ở ngưỡng 0,81 có 1/3 nhân viên bị từ chối. Ngưỡng mặc định được chọn trên bộ minh họa, chưa phù hợp để kết luận hiệu năng thực tế. Điểm cosine không phải xác suất.
+- **results.json** lưu một lần đo trên Windows, Intel Core i5-14600KF, Python 3.11.17. 70 lượt đo là 7 ảnh lặp 10 vòng sau đăng ký. Đo từ trích đặc trưng tới so khớp trên 3 mẫu trong RAM. Không tính HTTP, camera hay CSDL. p50 13,53 ms, p95 40,95 ms, thông lượng tuần tự 54,38 lượt/s. Máy khác có thể cho thời gian khác.
+- Tại 0,05 có 3/4 khách bị nhận nhầm. Tại 0,10 có 1/4 khách bị nhận nhầm. Tại 0,70 cả 7 quyết định khớp nhãn. Tại 0,81 có 1/3 người đăng ký bị từ chối. Các ngưỡng minh họa không thay thế hiệu chỉnh trên camera thực tế.
+
+## Đánh giá 1:1 trên 95 người khác
+
+Lệnh `python -m ml.evaluate` thực hiện cả demo 1:N và đánh giá cặp 1:1. Sau khi bỏ 7 người trong demo, mỗi người còn lại có một ảnh trung tính và một ảnh cười chính diện. Sắp mã tăng dần, dùng 47 người đầu để chọn ngưỡng và 48 người cuối để kiểm tra. Trong mỗi tập, so từng ảnh trung tính với tất cả ảnh cười. Mỗi người chỉ thuộc một tập. Không dùng ảnh để huấn luyện lại mô hình.
+
+| FAR mục tiêu trên tập phát triển | Ngưỡng (làm tròn) | FAR kiểm tra | TAR kiểm tra |
+|---|---:|---:|---:|
+| 0,1% | 0,27242 | 3/2.256 (0,133%) | 48/48 (100%) |
+| 1% | 0,19970 | 60/2.256 (2,660%) | 48/48 (100%) |
+
+Kết quả FAR ở cả hai ngưỡng đều vượt mục tiêu khi đổi nhóm người. Mỗi ảnh xuất hiện trong nhiều cặp, vì vậy các phép so sánh có liên quan với nhau. Ảnh chụp trong điều kiện kiểm soát cũng chưa phản ánh ánh sáng, camera hoặc biến đổi theo ngày ở nơi làm việc. TAR 100% chỉ áp dụng cho 48 cặp cùng người trong phép thử này.
 
 ## Giao diện tích hợp cho backend
 
@@ -56,9 +73,11 @@ from ml.face import Engine, FaceError, match, MODEL_ID
 
 engine = Engine()
 
+
 def enroll_employee(employee_id, images_bgr, gallery):
     gallery[employee_id] = engine.enroll(images_bgr)
     return MODEL_ID
+
 
 def recognize(frame_bgr, gallery, threshold):
     try:
@@ -95,12 +114,12 @@ test,T01/01.jpg,T02/01.jpg
 
 Chạy **python -m ml.evaluate --pairs DUONG_DAN/pairs.csv** trong môi trường đã cài. Mỗi tập cần cặp cùng người và khác người. Không lặp cặp, đổi thứ tự trái phải, sao chép ảnh hoặc dùng trùng người giữa hai tập. Chương trình kiểm tra đường dẫn cặp và tên thư mục, dừng nếu ảnh không hợp lệ. Người lập dữ liệu cần kiểm tra ảnh sao chép dưới tên khác.
 
-Ngưỡng lấy theo điểm cặp khác người trên dev. Ở mỗi FAR mục tiêu 0,1% và 1%, chương trình chọn ngưỡng để số chấp nhận sai không vượt chỉ tiêu, loại toàn bộ điểm bằng điểm biên nếu cần. Dùng nguyên ngưỡng đó trên test, báo cả FAR và TAR thực đo. Trả insufficient_negative_pairs nếu một trong hai tập thiếu 1.000 hoặc 100 cặp khác người tương ứng. Đó là điều kiện về độ phân giải, chưa bảo đảm độ tin cậy. Chưa thực hiện phép đánh giá này trên người thật. Không áp dụng trực tiếp ngưỡng xác minh 1:1 cho tìm kiếm 1:N.
+Ngưỡng lấy theo điểm cặp khác người trên dev. Ở mỗi FAR mục tiêu 0,1% và 1%, chương trình chọn ngưỡng để số chấp nhận sai không vượt chỉ tiêu, loại toàn bộ điểm bằng điểm biên nếu cần. Dùng nguyên ngưỡng đó trên test, báo cả FAR và TAR thực đo. Trả insufficient_negative_pairs nếu một trong hai tập thiếu 1.000 hoặc 100 cặp khác người tương ứng. Đó là điều kiện về độ phân giải, chưa bảo đảm độ tin cậy. Không áp dụng trực tiếp ngưỡng xác minh 1:1 cho tìm kiếm 1:N.
 
 ## Tệp chính
 
 - face.py chứa Engine, hàm so khớp và quy tắc quyết định.
-- samples.py đọc lưới ảnh mô phỏng. evaluate.py đo hiệu năng và xử lý cặp ảnh.
+- samples.py tải, kiểm tra và đọc ảnh London Set. evaluate.py đo hiệu năng và xử lý cặp ảnh.
 - demo.py và index.html phục vụ thử nghiệm cục bộ. Các đường dẫn /sample và /verify dùng cho giao diện minh họa.
 - tests/test_ml.py và tests/test_model.py kiểm tra logic và tích hợp. Kiểm thử có thể hiện cảnh báo tương thích từ Starlette và scikit-image khi dùng các phiên bản đã ghim.
-- Khi ghép với dự án, chỉ chuyển mã trong ml và ảnh mô phỏng. Không thêm .venv, .cache, ảnh cá nhân hoặc kết quả riêng vào Git. Theo quy trình nhóm, mở PR từ nhánh feature/ml-face-recognition.
+- Khi ghép với dự án, chỉ chuyển mã, tài liệu và số liệu tổng hợp trong ml. Không thêm .venv, .cache, ảnh cá nhân hoặc kết quả riêng vào Git. Theo quy trình nhóm, mở PR từ nhánh feature/ml-face-recognition.

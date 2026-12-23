@@ -37,13 +37,21 @@ python -m ml.evaluate
 python -m ml.demo
 ~~~
 
-Khi bỏ RUN_FACE_MODEL, pytest chạy 18 ca logic và bỏ qua 8 ca mô hình thật. Bộ CI gốc chỉ chạy pytest trong backend. Nhóm có thể thêm bước cài ml/requirements.txt và chạy python -m pytest ml/tests từ thư mục gốc. Để chạy tích hợp trên CI, cần cho phép tải dữ liệu Figshare và trọng số chính thức và đặt RUN_FACE_MODEL=1.
+Khi bỏ RUN_FACE_MODEL, pytest chạy 18 ca logic và bỏ qua 9 ca tích hợp. Bộ CI gốc chỉ chạy pytest trong backend. Nhóm có thể thêm bước cài ml/requirements.txt và chạy python -m pytest ml/tests từ thư mục gốc. Để chạy tích hợp trên CI, cần cho phép tải dữ liệu Figshare và trọng số chính thức và đặt RUN_FACE_MODEL=1.
 
 ## Nguồn ảnh và quyền riêng tư
 
 Dữ liệu lấy từ [Face Research Lab London Set v5](https://doi.org/10.6084/m9.figshare.5047666.v5), Lisa DeBruine và Benedict Jones (2017), Figshare. [Danh mục NLM](https://datasetcatalog.nlm.nih.gov/dataset?q=0002903640) ghi giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) và xác nhận 102 người trưởng thành đã ký đồng ý cho dùng ảnh trong nghiên cứu và minh họa. Mã NV và vai trò khách chỉ phục vụ bài tập.
 
 Khi mở trang, trình chạy lấy các tệp ZIP neutral_front, neutral_left_3quarter, neutral_right_3quarter và smiling_front từ Figshare, kiểm tra SHA-256 và lưu cục bộ trong thư mục bị Git bỏ qua `ml/.cache/london/`. Mã đọc JPEG gốc trong ZIP. Giao diện hiển thị ảnh thu nhỏ. Các lần mở sau có thể dùng bộ nhớ đệm ngoại tuyến. Muốn xóa ảnh, dừng máy chủ và xóa riêng thư mục đó. Không đưa ảnh, ZIP hay vector cá nhân lên GitHub. Kết quả công khai chỉ có số liệu tổng hợp.
+
+## Giao diện Face Lab
+
+Giao diện nền xanh đêm lấy cảm hứng từ [Vision UI Dashboard](https://www.creative-tim.com/product/vision-ui-dashboard-react) và luồng xác nhận của [MYID](https://dribbble.com/shots/26460625-MYID-Face-Recognition-Attendance-Mobile-App-Design). HTML, CSS và JavaScript được viết riêng cho mô-đun này. FastAPI phục vụ các tệp cục bộ, không yêu cầu Node.js, CDN hay tải phông chữ ngoài.
+
+1. Trong **Ảnh người thật**, chọn hàng Khách 4. Bấm ngưỡng 0,10 và 0,70 để xem quyết định thay đổi. Mở mục 3 hồ sơ đăng ký để xem các góc chụp.
+2. Vệt sáng khi chọn hàng giúp hướng mắt tới ảnh đang xem. Khi chạy lại hoặc so khớp, khung quét thể hiện trạng thái xử lý. Đây là hiệu ứng giao diện, không phát hiện người thật hoặc chống giả mạo. Bật tùy chọn giảm chuyển động của hệ điều hành để tắt hoạt ảnh.
+3. Trong **Ảnh của bạn**, xác nhận sự đồng ý, thêm ảnh bằng tệp hoặc camera, kiểm tra nhãn ảnh cuối rồi bấm **So khớp ảnh cuối**. Bấm dấu × để bỏ từng ảnh. Chuyển về ảnh mẫu, bỏ xác nhận hoặc bấm **Xóa và tắt camera** sẽ dừng camera và bỏ ảnh đã chọn.
 
 ## Cách đọc demo
 
@@ -120,6 +128,6 @@ Ngưỡng lấy theo điểm cặp khác người trên dev. Ở mỗi FAR mục
 
 - face.py chứa Engine, hàm so khớp và quy tắc quyết định.
 - samples.py tải, kiểm tra và đọc ảnh London Set. evaluate.py đo hiệu năng và xử lý cặp ảnh.
-- demo.py và index.html phục vụ thử nghiệm cục bộ. Các đường dẫn /sample và /verify dùng cho giao diện minh họa.
+- demo.py, index.html, face-lab.css và face-lab.js phục vụ thử nghiệm cục bộ. Các đường dẫn /sample và /verify dùng cho giao diện minh họa.
 - tests/test_ml.py và tests/test_model.py kiểm tra logic và tích hợp. Kiểm thử có thể hiện cảnh báo tương thích từ Starlette và scikit-image khi dùng các phiên bản đã ghim.
 - Khi ghép với dự án, chỉ chuyển mã, tài liệu và số liệu tổng hợp trong ml. Không thêm .venv, .cache, ảnh cá nhân hoặc kết quả riêng vào Git. Theo quy trình nhóm, mở PR từ nhánh feature/ml-face-recognition.

@@ -56,6 +56,16 @@ def home():
     return FileResponse(ROOT / "index.html")
 
 
+@app.get("/face-lab.css")
+def stylesheet():
+    return FileResponse(ROOT / "face-lab.css", media_type="text/css")
+
+
+@app.get("/face-lab.js")
+def client_script():
+    return FileResponse(ROOT / "face-lab.js", media_type="text/javascript")
+
+
 @app.get("/portrait/{row}/{column}")
 def portrait(row: int, column: int):
     if not (0 <= row < 4 and 0 <= column < 4):

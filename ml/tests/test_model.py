@@ -46,6 +46,21 @@ def test_two_faces(client):
         app.state.engine.extract(np.hstack([refs["NV01"][0], refs["NV01"][1]]))
 
 
+def test_interface(client):
+    page = client.get("/").text
+    for path, mime in [
+        ("/face-lab.css", "text/css"),
+        ("/face-lab.js", "text/javascript"),
+    ]:
+        assert path in page
+        asset = client.get(path)
+        assert asset.status_code == 200
+        assert asset.headers["content-type"].startswith(mime)
+        assert asset.headers["cache-control"] == "no-store"
+    assert client.get("/.cache/london/8541961.zip").status_code == 404
+    assert client.get("/face.py").status_code == 404
+
+
 def test_demo(client):
     assert client.get("/").status_code == 200
     data = client.get("/sample").json()

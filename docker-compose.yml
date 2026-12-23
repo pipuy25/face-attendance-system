@@ -1,4 +1,27 @@
-services:
+﻿services:
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: face-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./infra/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+    depends_on:
+      - backend
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: face-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - ./infra/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+    depends_on:
+      - prometheus
   db:
     image: postgres:16
     environment:
@@ -9,7 +32,7 @@ services:
       - "127.0.0.1:5432:5432"
     volumes:
       - db-data:/var/lib/postgresql/data
-      # Chỉ tự chạy khi volume còn trống (lần đầu)
+      # Chá»‰ tá»± cháº¡y khi volume cÃ²n trá»‘ng (láº§n Ä‘áº§u)
       - ./backend/db/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d chamcong"]
@@ -33,3 +56,4 @@ services:
 
 volumes:
   db-data:
+

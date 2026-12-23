@@ -1,5 +1,35 @@
 services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-chamcong}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-chamcong}
+      POSTGRES_DB: chamcong
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      # Chỉ tự chạy khi volume còn trống (lần đầu)
+      - ./backend/db/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d chamcong"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
   backend:
     build: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-chamcong}:${POSTGRES_PASSWORD:-chamcong}@db:5432/chamcong
+      ADMIN_API_KEY: ${ADMIN_API_KEY:-}
+      RECOGNIZER: ${RECOGNIZER:-fake}
+      FAKE_DEFAULT_CODE: ${FAKE_DEFAULT_CODE:-}
+      FACE_THRESHOLD: ${FACE_THRESHOLD:-0.5}
     ports:
       - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db-data:

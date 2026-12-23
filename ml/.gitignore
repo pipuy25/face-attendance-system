@@ -1,0 +1,12 @@
+.cache/
+.venv/
+__pycache__/
+*.onnx
+*.np[yz]*
+*.zip
+private/
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.csv

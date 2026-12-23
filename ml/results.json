@@ -1,0 +1,94 @@
+{
+  "model": "buffalo_sc-v0.7-320-l2-v1",
+  "source": "10.6084/m9.figshare.5047666.v5",
+  "sweep": [
+    {
+      "threshold": 0.05,
+      "false_accept": 3,
+      "false_reject": 0,
+      "wrong_id": 0,
+      "far": 0.75,
+      "frr": 0.0,
+      "correct_known": 3,
+      "known": 3,
+      "unknown": 4
+    },
+    {
+      "threshold": 0.1,
+      "false_accept": 1,
+      "false_reject": 0,
+      "wrong_id": 0,
+      "far": 0.25,
+      "frr": 0.0,
+      "correct_known": 3,
+      "known": 3,
+      "unknown": 4
+    },
+    {
+      "threshold": 0.7,
+      "false_accept": 0,
+      "false_reject": 0,
+      "wrong_id": 0,
+      "far": 0.0,
+      "frr": 0.0,
+      "correct_known": 3,
+      "known": 3,
+      "unknown": 4
+    },
+    {
+      "threshold": 0.81,
+      "false_accept": 0,
+      "false_reject": 1,
+      "wrong_id": 0,
+      "far": 0.0,
+      "frr": 0.3333333333333333,
+      "correct_known": 2,
+      "known": 3,
+      "unknown": 4
+    },
+    {
+      "threshold": 0.85,
+      "false_accept": 0,
+      "false_reject": 3,
+      "wrong_id": 0,
+      "far": 0.0,
+      "frr": 1.0,
+      "correct_known": 0,
+      "known": 3,
+      "unknown": 4
+    }
+  ],
+  "timing": {
+    "n": 70,
+    "p50_ms": 13.52644999678887,
+    "p95_ms": 40.945744998680304,
+    "queries_per_second": 54.38356385755825
+  },
+  "verification": {
+    "protocol": "neutral_front x smiling_front, ascending ID after demo",
+    "dev_people": 47,
+    "test_people": 48,
+    "points": [
+      {
+        "target_far": 0.001,
+        "threshold": 0.2724204063415528,
+        "dev_far": 0.0009250693802035153,
+        "test_far": 0.0013297872340425532,
+        "test_tar": 1.0,
+        "test_positive": 48,
+        "test_negative": 2256,
+        "dev_negative": 2162
+      },
+      {
+        "target_far": 0.01,
+        "threshold": 0.19969642162323,
+        "dev_far": 0.00971322849213691,
+        "test_far": 0.026595744680851064,
+        "test_tar": 1.0,
+        "test_positive": 48,
+        "test_negative": 2256,
+        "dev_negative": 2162
+      }
+    ]
+  }
+}

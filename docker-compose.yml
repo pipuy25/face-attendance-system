@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgres:16
+    image: pgvector:pg16
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-chamcong}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-chamcong}
@@ -18,7 +18,9 @@ services:
       retries: 20
 
   backend:
-    build: ./backend
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-chamcong}:${POSTGRES_PASSWORD:-chamcong}@db:5432/chamcong
       ADMIN_API_KEY: ${ADMIN_API_KEY:-}

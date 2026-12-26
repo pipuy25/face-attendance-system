@@ -1,6 +1,7 @@
 """Khởi tạo ứng dụng và khai báo endpoint. Xem tài liệu tự sinh tại /docs."""
 
 import secrets
+from contextlib import asynccontextmanager
 from datetime import date, datetime
 from typing import Annotated
 
@@ -13,10 +14,12 @@ from fastapi import (
     Header,
     HTTPException,
     Query,
+    Request,
     Response,
     UploadFile,
 )
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
@@ -26,7 +29,7 @@ from app import metrics, service
 from app.config import settings
 from app.db import get_db
 from app.models import AttendanceEvent, Employee, RecognitionLog
-from app.recognizer import Recognizer, get_recognizer
+from app.recognizer import BadImage, Recognizer, get_recognizer
 from app.schemas import (
     Action,
     AttendanceDay,
@@ -76,13 +79,28 @@ Now = Annotated[datetime, Depends(service.now_utc)]
 Image = Annotated[bytes, Depends(read_image)]
 Images = Annotated[list[bytes], Depends(read_images)]
 
-app = FastAPI(title="API chấm công bằng khuôn mặt", version="0.1.0")
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    """Nạp mô hình ngay khi khởi động: có lỗi thì biết liền, lượt đầu không bị chậm."""
+    get_recognizer()
+    yield
+
+
+app = FastAPI(title="API chấm công bằng khuôn mặt", version="0.2.0", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.exception_handler(BadImage)
+def bad_image(_: Request, exc: BadImage) -> JSONResponse:
+    return JSONResponse({"detail": str(exc)}, status_code=422)
+
+
 public = APIRouter(prefix="/api/v1")
 admin = APIRouter(prefix="/api/v1", dependencies=[Depends(require_admin)])
 
@@ -102,13 +120,13 @@ def health() -> dict[str, str]:
 
 
 @app.get("/ready", tags=["vận hành"])
-def ready(db: DB) -> dict[str, str]:
-    """Ứng dụng đã nối được CSDL chưa."""
+def ready(db: DB, recognizer: Face) -> dict[str, str]:
+    """Đã nối được CSDL chưa, và đang dùng bộ nhận diện phiên bản nào."""
     try:
         db.execute(text("SELECT 1"))
     except SQLAlchemyError as exc:
         raise HTTPException(503, "Chưa kết nối được CSDL") from exc
-    return {"status": "ready", "recognizer": settings.recognizer}
+    return {"status": "ready", "recognizer": recognizer.version}
 
 
 @app.get("/metrics", tags=["vận hành"])
@@ -171,11 +189,12 @@ def update_employee(db: DB, employee_id: int, body: EmployeeUpdate) -> EmployeeO
 def enroll_face(
     db: DB, recognizer: Face, now: Now, employee_id: int, images: Images
 ) -> EmployeeOut:
-    """Đăng ký bằng 3-5 ảnh. ML lưu embedding; Backend không lưu ảnh gốc."""
+    """Đăng ký bằng 3-5 ảnh khác nhau. Chỉ lưu vector, không lưu ảnh gốc."""
     employee = find_employee(db, employee_id)
-    result = recognizer.enroll(employee.code, images)
+    result = recognizer.enroll(db, employee, images)
     if result.status != "ok":
-        raise HTTPException(422, service.MESSAGES[result.status])
+        message = service.ENROLL_MESSAGES.get(result.status, "Ảnh không dùng được")
+        raise HTTPException(422, message)
     employee.face_enrolled_at = now
     db.commit()
     return EmployeeOut.model_validate(employee)

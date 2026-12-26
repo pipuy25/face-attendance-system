@@ -55,8 +55,8 @@ def client(engine, clock, monkeypatch):
     with engine.begin() as conn:
         conn.execute(
             text(
-                "TRUNCATE attendance_events, recognition_logs, employees "
-                "RESTART IDENTITY CASCADE"
+                "TRUNCATE attendance_events, recognition_logs, face_embeddings, "
+                "employees RESTART IDENTITY CASCADE"
             )
         )
     make_session = sessionmaker(bind=engine, expire_on_commit=False)

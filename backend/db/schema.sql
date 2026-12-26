@@ -49,12 +49,15 @@ CREATE INDEX ix_events_work_date ON attendance_events (work_date);
 CREATE UNIQUE INDEX uq_event_active
     ON attendance_events (employee_id, work_date, action)
     WHERE voided_at IS NULL;
-CREATE EXTENSION IF NOT EXISTS vector;
 
-CREATE TABLE IF NOT EXISTS face_embeddings (
-    id SERIAL PRIMARY KEY,
-    employee_id INTEGER NOT NULL REFERENCES employees(id) ON DELETE CASCADE,
-    embedding vector(512) NOT NULL,
-    model_version TEXT NOT NULL DEFAULT 'buffalo_sc-v0.7-320-l2-v1',
-    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+-- Mẫu khuôn mặt (pgvector). Chỉ lưu vector 512 chiều, không lưu ảnh.
+-- Không tạo index vector: vài trăm người thì quét hết vẫn nhanh và luôn chính xác.
+CREATE EXTENSION IF NOT EXISTS vector;
+CREATE TABLE face_embeddings (
+    id            SERIAL PRIMARY KEY,
+    employee_id   INTEGER     NOT NULL REFERENCES employees (id) ON DELETE CASCADE,
+    embedding     vector(512) NOT NULL,
+    model_version TEXT        NOT NULL,                  -- không so vector khác mô hình
+    created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+    UNIQUE (employee_id, model_version)                  -- đăng ký lại thì thay mẫu cũ
 );

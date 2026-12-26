@@ -34,7 +34,7 @@ Test xóa sạch CSDL nó dùng, nên chỉ chấp nhận CSDL có tên kết th
 | `app/main.py` | Endpoint: nhận request, kiểm tra quyền, trả phản hồi |
 | `app/schemas.py` | API contract: kiểu dữ liệu vào/ra |
 | `app/service.py` | Nghiệp vụ: quy tắc vào/ra, ghi log, đối chiếu, thống kê |
-| `app/recognizer.py` | Điểm nối với ML, có bản giả để phát triển |
+| `app/recognizer.py` | Gọi mô hình của `ml/`, lưu và tìm vector bằng pgvector; có bản giả để test |
 | `app/models.py`, `app/db.py` | Ánh xạ bảng, kết nối CSDL |
 | `app/metrics.py` | Số liệu Prometheus |
 | `openapi.json` | Contract xuất sẵn cho Frontend |
@@ -55,16 +55,30 @@ Test xóa sạch CSDL nó dùng, nên chỉ chấp nhận CSDL có tên kết th
 
 `attendance/check` trả 200 cả khi bị từ chối; Frontend xem `accepted` và `reason`. Giá trị `reason`: `ok`, `no_face`, `multiple_faces`, `unknown`, `employee_inactive`, `already_checked_in`, `not_checked_in`, `already_checked_out`. Mã 4xx chỉ dành cho request sai (thiếu ảnh, sai định dạng).
 
-## Nối với ML
+## Nhận diện khuôn mặt
 
-ML viết một lớp có hai hàm như `Recognizer` trong `app/recognizer.py`:
+`RECOGNIZER` trong `.env` chọn bộ nhận diện:
 
-- `enroll(employee_code, images: list[bytes]) -> FaceResult`
-- `recognize(image: bytes) -> FaceResult`, gồm `status`, `employee_code` giống nhất và `score` (càng cao càng giống)
+| Giá trị | Tác dụng |
+|---|---|
+| `insightface` | Mô hình thật của `ml/face.py`, vector 512 chiều lưu trong PostgreSQL bằng pgvector |
+| `fake` | Bản giả, coi mọi ảnh là `FAKE_DEFAULT_CODE`. Chỉ để phát triển, không dùng khi demo |
 
-ML lưu embedding trong Qdrant/pgvector và **không tự áp ngưỡng**. Backend so `score` với `FACE_THRESHOLD`. Sau đó sửa `get_recognizer()` để trả về lớp đó và đặt `RECOGNIZER=insightface`.
+`GET /ready` cho biết phiên bản đang chạy, vd `buffalo_sc-v0.7-320-l2-v1`.
 
-Khi chưa có ML, bản giả coi mọi ảnh là nhân viên `FAKE_DEFAULT_CODE`. Không dùng bản giả khi demo nhận diện.
+- **Đăng ký:** 3-5 ảnh khác nhau, ML gộp thành một vector, Backend lưu vào `face_embeddings` kèm phiên bản mô hình. Đăng ký lại thì thay mẫu cũ.
+- **Chấm công:** ML trích vector, pgvector tìm người gần nhất, điểm = 1 - khoảng cách cosine. `service.py` so điểm với `FACE_THRESHOLD`.
+- **Vì sao pgvector:** dùng chung PostgreSQL nên không thêm dịch vụ, và lưu mẫu cùng thông tin nhân viên trong một giao dịch.
+- Đổi mô hình thì mọi người phải đăng ký lại, vì vector của hai mô hình không so được với nhau.
+- Trọng số được tải lúc build Docker và kiểm tra SHA-256, không nằm trong Git. InsightFace chỉ cho dùng trọng số vào nghiên cứu phi thương mại.
+
+Test với mô hình thật (cần mạng, tải khoảng 136 MB), chạy trong `backend`:
+
+```bash
+pip install -r ../ml/requirements.txt
+# PowerShell: $env:RUN_FACE_MODEL="1"
+RUN_FACE_MODEL=1 python -m pytest -k real_model
+```
 
 ## Prometheus và cảnh báo
 

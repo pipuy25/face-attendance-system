@@ -18,8 +18,8 @@ def test_bad_vectors(v):
 def test_cosine():
     assert match(b * 10, {"a": a, "b": b * 2}).employee_id == "b"
     assert match(-b, {"b": b}).employee_id is None
-    assert decide("x", 0.7, 0.7).status == "match"
-    assert decide("x", 0.699999, 0.7).status == "unknown"
+    assert decide("x", 0.60).status == "match"
+    assert decide("x", 0.599999).status == "unknown"
 
 
 @pytest.mark.parametrize("t", [-0.1, 1.1, np.nan])

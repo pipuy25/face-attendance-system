@@ -66,7 +66,7 @@ def client(engine, clock, monkeypatch):
             yield session
 
     monkeypatch.setattr(settings, "admin_api_key", "test-key")
-    monkeypatch.setattr(settings, "face_threshold", 0.5)
+    monkeypatch.setattr(settings, "face_threshold", 0.60)
     app.dependency_overrides = {
         get_db: test_db,
         get_recognizer: FakeRecognizer,

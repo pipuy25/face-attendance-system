@@ -1,58 +1,33 @@
 """Public interface for the attendance backend. Images are BGR uint8 arrays."""
 
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from hashlib import sha256
 from pathlib import Path
-from urllib.request import urlopen
-from zipfile import ZipFile
+from typing import Literal
 
 import numpy as np
+from numpy.typing import NDArray
+
+from .model_cache import weights
 
 ROOT = Path(__file__).resolve().parent
 MODEL_ID = "buffalo_sc-v0.7-320-l2-v1"
-URL = "https://github.com/deepinsight/insightface/releases/download/v0.7/buffalo_sc.zip"
-DIGEST = "57d31b56b6ffa911c8a73cfc1707c73cab76efe7f13b675a05223bf42de47c72"
-FILES = {
-    "det_500m.onnx": "5e4447f50245bbd7966bd6c0fa52938c61474a04ec7def48753668a9d8b4ea3a",
-    "w600k_mbf.onnx": "9cc6e4a75f0e2bf0b1aed94578f144d15175f357bdc05e815e5c4a02b319eb4f",
-}
-DEFAULT = 0.70
-
-
-def weights():
-    folder = ROOT / ".cache" / "buffalo_sc"
-    folder.mkdir(parents=True, exist_ok=True)
-
-    def valid():
-        return all(
-            (folder / k).is_file()
-            and sha256((folder / k).read_bytes()).hexdigest() == v
-            for k, v in FILES.items()
-        )
-
-    if not valid():
-        archive = folder.parent / "buffalo_sc.zip"
-        if not archive.exists() or sha256(archive.read_bytes()).hexdigest() != DIGEST:
-            with urlopen(URL, timeout=90) as response:
-                data = response.read(16_000_000)
-            if sha256(data).hexdigest() != DIGEST:
-                raise RuntimeError("Unexpected InsightFace model checksum")
-            archive.write_bytes(data)
-        with ZipFile(archive) as z:
-            for k in FILES:
-                (folder / k).write_bytes(z.read(k))
-    if not valid() or {f.name for f in folder.glob("*.onnx")} != set(FILES):
-        raise RuntimeError("Invalid model directory")
-    return folder
+EMBEDDING_DIM = 512
+DEFAULT = 0.60
+BGRImage = NDArray[np.uint8]
+Embedding = NDArray[np.float32]
 
 
 class FaceError(ValueError):
     """Stable error code for translation by the frontend."""
 
 
-def unit(v):
-    v = np.asarray(v, dtype=np.float32)
-    if v.shape != (512,) or not np.isfinite(v).all():
+def unit(v) -> Embedding:
+    try:
+        v = np.asarray(v, dtype=np.float32)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise FaceError("bad_vector") from exc
+    if v.shape != (EMBEDDING_DIM,) or not np.isfinite(v).all():
         raise FaceError("bad_vector")
     norm = np.linalg.norm(v)
     if not np.isfinite(norm) or norm < 1e-8:
@@ -61,7 +36,9 @@ def unit(v):
 
 
 class Engine:
-    def __init__(self):
+    """One CPU engine per process. Serialize calls as in InsightFaceRecognizer."""
+
+    def __init__(self) -> None:
         from insightface.app import FaceAnalysis
 
         self.app = FaceAnalysis(
@@ -71,7 +48,8 @@ class Engine:
         )
         self.app.prepare(ctx_id=-1, det_size=(320, 320), det_thresh=0.55)
 
-    def extract(self, image):
+    def extract(self, image: BGRImage) -> Embedding:
+        """Exactly one face in BGR uint8 H×W×3 -> unit float32[512] or FaceError."""
         if (
             not isinstance(image, np.ndarray)
             or image.ndim != 3
@@ -89,7 +67,8 @@ class Engine:
             raise FaceError("small_face")
         return unit(face.embedding)
 
-    def enroll(self, images):
+    def enroll(self, images: Sequence[BGRImage]) -> Embedding:
+        """Pool 3–5 distinct, consistent views into a single unit float32[512]."""
         if not 3 <= len(images) <= 5:
             raise FaceError("need_3_to_5")
         vectors = np.stack([self.extract(img) for img in images])
@@ -103,14 +82,14 @@ class Engine:
 
 @dataclass(frozen=True)
 class Decision:
-    status: str
+    status: Literal["match", "unknown"]
     employee_id: str | None
     score: float
     threshold: float
     model: str = MODEL_ID
 
 
-def decide(best_id, score, threshold=DEFAULT):
+def decide(best_id: str, score: float, threshold: float = DEFAULT) -> Decision:
     if not np.isfinite(threshold) or not 0 <= threshold <= 1:
         raise FaceError("bad_threshold")
     if not best_id or not np.isfinite(score) or abs(score) > 1.00001:
@@ -121,8 +100,10 @@ def decide(best_id, score, threshold=DEFAULT):
     return Decision("unknown", None, score, threshold)
 
 
-def match(query, gallery, threshold=DEFAULT):
-    """In-memory exact cosine reference. For pgvector use decide(id, 1-distance, threshold)."""
+def match(
+    query: Embedding, gallery: Mapping[str, Embedding], threshold: float = DEFAULT
+) -> Decision:
+    """In-memory reference only. The backend applies its own threshold after pgvector."""
     if not gallery:
         raise FaceError("empty_gallery")
     q = unit(query)

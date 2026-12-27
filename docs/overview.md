@@ -26,7 +26,7 @@ Hệ thống chấm công bằng nhận diện khuôn mặt cho doanh nghiệp n
 ## 3. Luồng hoạt động chính
 
 1. **Đăng ký:** admin chụp 3-5 ảnh khuôn mặt của nhân viên. Hệ thống trích embedding và lưu vào vector DB.
-2. **Chấm công:** camera chụp khung hình, hệ thống phát hiện mặt, trích embedding, tìm láng giềng gần nhất trong vector DB. Nếu độ tương đồng vượt ngưỡng thì ghi nhận check-in hoặc check-out.
+2. **Chấm công:** camera chụp khung hình, hệ thống phát hiện mặt, trích embedding, tìm láng giềng gần nhất trong vector DB. Nếu độ tương đồng đạt hoặc vượt ngưỡng thì ghi nhận check-in hoặc check-out.
 3. **Giám sát:** hệ thống ghi log từng lần nhận diện (điểm tương đồng, kết quả, thời gian). Admin xác nhận hoặc sửa các trường hợp sai, tạo ra "nhãn đúng". Dashboard dùng các nhãn này để tính tỷ lệ nhận sai.
 
 ## 4. Kiến trúc dự kiến
@@ -34,7 +34,7 @@ Hệ thống chấm công bằng nhận diện khuôn mặt cho doanh nghiệp n
 | Thành phần | Công nghệ | Vai trò |
 |---|---|---|
 | Model nhận diện | InsightFace (ArcFace) | Phát hiện mặt, trích embedding |
-| Vector DB | Qdrant hoặc pgvector (chốt sau thử nghiệm) | Tìm khuôn mặt gần nhất |
+| Vector DB | [pgvector trên PostgreSQL](vector-comparison.md) | Tìm khuôn mặt gần nhất |
 | Backend | FastAPI | API đăng ký, chấm công, log, metrics |
 | CSDL quan hệ | PostgreSQL | Nhân viên, bản ghi chấm công, nhãn xác nhận |
 | Giao diện | [React hoặc Streamlit] | Đăng ký, chấm công, lịch sử, admin |

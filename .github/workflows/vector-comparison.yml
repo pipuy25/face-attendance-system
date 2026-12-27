@@ -1,0 +1,36 @@
+name: Vector comparison
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/ml-vector-comparison]
+    paths:
+      - ml/compare_vectors.py
+      - .github/workflows/vector-comparison.yml
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_PASSWORD: benchmark
+          POSTGRES_DB: vector_test
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 3s --health-retries 10
+      qdrant:
+        image: qdrant/qdrant:v1.15.5
+        ports: ["6333:6333"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - run: pip install numpy==2.4.6 "psycopg[binary]==3.3.10" httpx==0.29.0
+      - run: python -m ml.compare_vectors
+        env:
+          PGPASSWORD: benchmark

@@ -1,0 +1,20 @@
+﻿groups:
+  - name: face_attendance_alerts
+    rules:
+      - alert: BackendDown
+        expr: up{job="face-attendance-backend"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Backend face-attendance không phản hồi"
+          description: "Endpoint /metrics của backend đã mất kết nối hơn 1 phút."
+
+      - alert: HighWrongMatchRatio
+        expr: face_wrong_match_ratio > 0.05 and face_reviewed_matches >= 20
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Tỷ lệ nhận diện sai vượt ngưỡng 5%"
+          description: "Đã có >= 20 lượt đối chiếu nhưng face_wrong_match_ratio đang > 0.05."

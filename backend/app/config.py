@@ -1,5 +1,6 @@
 """Cấu hình đọc từ biến môi trường hoặc file .env (không đưa .env lên Git)."""
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -13,7 +14,7 @@ class Settings(BaseSettings):
 
     recognizer: str = "fake"  # "insightface" = mô hình thật, "fake" = bản giả để test
     fake_default_code: str = ""  # bản giả: mọi ảnh thật đều coi là nhân viên này
-    face_threshold: float = 0.5  # số tạm, ML chốt lại sau khi thử nghiệm
+    face_threshold: float = Field(default=0.60, ge=0, le=1)
     max_image_mb: int = 5
     stats_window_days: int = 7
 

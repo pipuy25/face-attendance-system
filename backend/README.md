@@ -67,7 +67,7 @@ Test xóa sạch CSDL nó dùng, nên chỉ chấp nhận CSDL có tên kết th
 `GET /ready` cho biết phiên bản đang chạy, vd `buffalo_sc-v0.7-320-l2-v1`.
 
 - **Đăng ký:** 3-5 ảnh khác nhau, ML gộp thành một vector, Backend lưu vào `face_embeddings` kèm phiên bản mô hình. Đăng ký lại thì thay mẫu cũ.
-- **Chấm công:** ML trích vector, pgvector tìm người gần nhất, điểm = 1 - khoảng cách cosine. `service.py` so điểm với `FACE_THRESHOLD`.
+- **Chấm công:** ML trích vector, pgvector tìm người gần nhất, điểm = 1 - khoảng cách cosine. `service.py` so điểm với `FACE_THRESHOLD` (mặc định 0,60). Xem [hướng dẫn hiệu chỉnh và cache trọng số](../ml/README.md).
 - **Vì sao pgvector:** dùng chung PostgreSQL nên không thêm dịch vụ, và lưu mẫu cùng thông tin nhân viên trong một giao dịch.
 - Đổi mô hình thì mọi người phải đăng ký lại, vì vector của hai mô hình không so được với nhau.
 - Trọng số được tải lúc build Docker và kiểm tra SHA-256, không nằm trong Git. InsightFace chỉ cho dùng trọng số vào nghiên cứu phi thương mại.

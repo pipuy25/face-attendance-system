@@ -10,7 +10,7 @@ export class ApiError extends Error {
   }
 }
 
-const THRESHOLD = 0.5;
+const THRESHOLD = 0.60;
 const WINDOW_DAYS = 7;
 
 const at = (daysAgo, hour, minute) => {

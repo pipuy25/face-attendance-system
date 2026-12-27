@@ -1,4 +1,11 @@
 # Build từ thư mục gốc của repo: docker build -f backend/Dockerfile .
+# Cache riêng cho mô hình. CI có thể cấp ZIP qua BuildKit thay cho tải lại.
+FROM python:3.11-slim AS face-model
+COPY ml/model_cache.py /model_cache.py
+ENV FACE_MODEL_CACHE=/models
+RUN --mount=type=secret,id=buffalo_sc_zip,target=/models/buffalo_sc.zip \
+    python /model_cache.py
+
 FROM python:3.11-slim
 WORKDIR /app
 
@@ -11,10 +18,9 @@ COPY backend/requirements.txt ./requirements.txt
 COPY ml/requirements.txt ./ml-requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt -r ml-requirements.txt
 
-# Tải trọng số lúc build (có kiểm tra SHA-256), nên lúc chạy không cần mạng.
-# Đặt trước phần chép code để sửa code không phải tải lại.
-COPY ml/__init__.py ml/face.py ./ml/
-RUN python -c "from ml.face import weights; weights()"
+# Chỉ đưa hai tệp ONNX đã kiểm tra vào image. Không tải trọng số lúc chạy.
+ENV FACE_MODEL_CACHE=/opt/face-models FACE_MODEL_OFFLINE=1
+COPY --from=face-model /models/buffalo_sc/ /opt/face-models/buffalo_sc/
 
 COPY ml/ ./ml/
 COPY backend/ ./

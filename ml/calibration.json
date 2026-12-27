@@ -1,0 +1,208 @@
+{
+  "source": "10.6084/m9.figshare.5047666.v5",
+  "model": "buffalo_sc-v0.7-320-l2-v1",
+  "protocol": "1:N, 3 neutral views per template, frontal smile probes",
+  "dev_grid_choice": 0.5,
+  "configured_threshold": 0.6,
+  "dev": {
+    "people": 47,
+    "failures": {},
+    "sweep": [
+      {
+        "threshold": 0.3,
+        "false_accept": 0,
+        "false_reject": 0,
+        "wrong_id": 0,
+        "far": 0.0,
+        "frr": 0.0,
+        "correct_known": 24,
+        "known": 24,
+        "unknown": 23,
+        "margin": 0.055355
+      },
+      {
+        "threshold": 0.35,
+        "false_accept": 0,
+        "false_reject": 0,
+        "wrong_id": 0,
+        "far": 0.0,
+        "frr": 0.0,
+        "correct_known": 24,
+        "known": 24,
+        "unknown": 23,
+        "margin": 0.105355
+      },
+      {
+        "threshold": 0.4,
+        "false_accept": 0,
+        "false_reject": 0,
+        "wrong_id": 0,
+        "far": 0.0,
+        "frr": 0.0,
+        "correct_known": 24,
+        "known": 24,
+        "unknown": 23,
+        "margin": 0.155355
+      },
+      {
+        "threshold": 0.45,
+        "false_accept": 0,
+        "false_reject": 0,
+        "wrong_id": 0,
+        "far": 0.0,
+        "frr": 0.0,
+        "correct_known": 24,
+        "known": 24,
+        "unknown": 23,
+        "margin": 0.205355
+      },
+      {
+        "threshold": 0.5,
+        "false_accept": 0,
+        "false_reject": 0,
+        "wrong_id": 0,
+        "far": 0.0,
+        "frr": 0.0,
+        "correct_known": 24,
+        "known": 24,
+        "unknown": 23,
+        "margin": 0.244755
+      },
+      {
+        "threshold": 0.55,
+        "false_accept": 0,
+        "false_reject": 0,
+        "wrong_id": 0,
+        "far": 0.0,
+        "frr": 0.0,
+        "correct_known": 24,
+        "known": 24,
+        "unknown": 23,
+        "margin": 0.194755
+      },
+      {
+        "threshold": 0.6,
+        "false_accept": 0,
+        "false_reject": 0,
+        "wrong_id": 0,
+        "far": 0.0,
+        "frr": 0.0,
+        "correct_known": 24,
+        "known": 24,
+        "unknown": 23,
+        "margin": 0.144755
+      },
+      {
+        "threshold": 0.65,
+        "false_accept": 0,
+        "false_reject": 0,
+        "wrong_id": 0,
+        "far": 0.0,
+        "frr": 0.0,
+        "correct_known": 24,
+        "known": 24,
+        "unknown": 23,
+        "margin": 0.094755
+      },
+      {
+        "threshold": 0.7,
+        "false_accept": 0,
+        "false_reject": 0,
+        "wrong_id": 0,
+        "far": 0.0,
+        "frr": 0.0,
+        "correct_known": 24,
+        "known": 24,
+        "unknown": 23,
+        "margin": 0.044755
+      },
+      {
+        "threshold": 0.75,
+        "false_accept": 0,
+        "false_reject": 1,
+        "wrong_id": 0,
+        "far": 0.0,
+        "frr": 0.041666666666666664,
+        "correct_known": 23,
+        "known": 24,
+        "unknown": 23,
+        "margin": 0.005245
+      },
+      {
+        "threshold": 0.8,
+        "false_accept": 0,
+        "false_reject": 8,
+        "wrong_id": 0,
+        "far": 0.0,
+        "frr": 0.3333333333333333,
+        "correct_known": 16,
+        "known": 24,
+        "unknown": 23,
+        "margin": 0.005244
+      },
+      {
+        "threshold": 0.85,
+        "false_accept": 0,
+        "false_reject": 16,
+        "wrong_id": 0,
+        "far": 0.0,
+        "frr": 0.6666666666666666,
+        "correct_known": 8,
+        "known": 24,
+        "unknown": 23,
+        "margin": 0.000952
+      },
+      {
+        "threshold": 0.9,
+        "false_accept": 0,
+        "false_reject": 24,
+        "wrong_id": 0,
+        "far": 0.0,
+        "frr": 1.0,
+        "correct_known": 0,
+        "known": 24,
+        "unknown": 23,
+        "margin": 0.001618
+      }
+    ]
+  },
+  "test": {
+    "people": 48,
+    "failures": {},
+    "configured": {
+      "threshold": 0.6,
+      "false_accept": 0,
+      "false_reject": 0,
+      "wrong_id": 0,
+      "far": 0.0,
+      "frr": 0.0,
+      "correct_known": 24,
+      "known": 24,
+      "unknown": 24
+    },
+    "baselines": [
+      {
+        "threshold": 0.5,
+        "false_accept": 0,
+        "false_reject": 0,
+        "wrong_id": 0,
+        "far": 0.0,
+        "frr": 0.0,
+        "correct_known": 24,
+        "known": 24,
+        "unknown": 24
+      },
+      {
+        "threshold": 0.7,
+        "false_accept": 0,
+        "false_reject": 0,
+        "wrong_id": 0,
+        "far": 0.0,
+        "frr": 0.0,
+        "correct_known": 24,
+        "known": 24,
+        "unknown": 24
+      }
+    ]
+  }
+}

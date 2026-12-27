@@ -43,4 +43,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: docker build -f backend/Dockerfile -t backend .
+      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: ml/.cache/buffalo_sc.zip
+          key: buffalo-sc-${{ hashFiles('ml/model_cache.py') }}
+      - name: Verify or fetch buffalo_sc
+        run: python3 -m ml.model_cache
+      - name: Build with verified weights
+        run: |
+          docker build -f backend/Dockerfile -t backend \
+            --secret id=buffalo_sc_zip,src=ml/.cache/buffalo_sc.zip .
+      - name: Check ML contract and load the real adapter without network
+        run: |
+          docker run --rm --network none -e RUN_OFFLINE_ADAPTER=1 \
+            -v "$PWD/ml/tests:/app/ml/tests:ro" backend \
+            python -m pytest -q -p no:cacheprovider ml/tests

@@ -26,7 +26,7 @@ services:
       ADMIN_API_KEY: ${ADMIN_API_KEY:-}
       RECOGNIZER: ${RECOGNIZER:-insightface}
       FAKE_DEFAULT_CODE: ${FAKE_DEFAULT_CODE:-}
-      FACE_THRESHOLD: ${FACE_THRESHOLD:-0.5}
+      FACE_THRESHOLD: ${FACE_THRESHOLD:-0.60}
     ports:
       - "8000:8000"
     depends_on:

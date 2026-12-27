@@ -43,20 +43,20 @@ Mặc định, `python -m pytest ml/tests -q` chỉ chạy kiểm thử không c
 
 Dữ liệu lấy từ [Face Research Lab London Set v5](https://doi.org/10.6084/m9.figshare.5047666.v5), Lisa DeBruine và Benedict Jones (2017), Figshare. [Danh mục NLM](https://datasetcatalog.nlm.nih.gov/dataset?q=0002903640) ghi giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) và xác nhận 102 người trưởng thành đã ký đồng ý cho dùng ảnh trong nghiên cứu và minh họa. Mã NV và vai trò khách chỉ phục vụ bài tập.
 
-Khi mở trang, trình chạy lấy các tệp ZIP neutral_front, neutral_left_3quarter, neutral_right_3quarter và smiling_front từ Figshare, kiểm tra SHA-256 và lưu cục bộ trong thư mục bị Git bỏ qua `ml/.cache/london/`. Mã đọc JPEG gốc trong ZIP. Giao diện hiển thị ảnh thu nhỏ. Các lần mở sau có thể dùng bộ nhớ đệm ngoại tuyến. Muốn xóa ảnh, dừng máy chủ và xóa riêng thư mục đó. Không đưa ảnh, ZIP hay vector cá nhân lên GitHub. Kết quả công khai chỉ có số liệu tổng hợp.
+Khi chọn **Bộ ảnh mẫu**, trình chạy lấy các tệp ZIP neutral_front, neutral_left_3quarter, neutral_right_3quarter và smiling_front từ Figshare, kiểm tra SHA-256 và lưu cục bộ trong thư mục bị Git bỏ qua `ml/.cache/london/`. Mã đọc JPEG gốc trong ZIP. Giao diện hiển thị ảnh thu nhỏ. Các lần mở sau có thể dùng bộ nhớ đệm ngoại tuyến. Muốn xóa ảnh, dừng máy chủ và xóa riêng thư mục đó. Không đưa ảnh, ZIP hay vector cá nhân lên GitHub. Kết quả công khai chỉ có số liệu tổng hợp.
 
 ## Giao diện Face Lab
 
-Giao diện nền xanh đêm lấy cảm hứng từ [Vision UI Dashboard](https://www.creative-tim.com/product/vision-ui-dashboard-react) và luồng xác nhận của [MYID](https://dribbble.com/shots/26460625-MYID-Face-Recognition-Attendance-Mobile-App-Design). HTML, CSS và JavaScript được viết riêng cho mô-đun này. FastAPI phục vụ các tệp cục bộ, không yêu cầu Node.js, CDN hay tải phông chữ ngoài.
+Trang mở ở chế độ **Ảnh của bạn**. Bấm **Bật camera** hoặc **Tải ảnh lên** và xác nhận sự đồng ý. Khung chờ dùng WebGL 2 với dự phòng Canvas 2D. Dữ liệu hình học trong `assets/scanner.bin` được chuyển từ mô hình Blender của nhóm và lưới khuôn mặt chuẩn của Google MediaPipe (Apache 2.0) trong `Gioi-thieu-face-attendance1.html`. Phông Inter và Space Grotesk từ Fontsource dùng giấy phép OFL. Xem giấy phép trong `assets/`. FastAPI phục vụ các tệp cục bộ, không yêu cầu Node.js, CDN hay tải phông chữ ngoài.
 
-1. Trong **Ảnh người thật**, chọn hàng Khách 4. Bấm ngưỡng 0,10 và 0,60 để xem quyết định thay đổi. Mở mục 3 hồ sơ đăng ký để xem các góc chụp.
+1. Trong **Bộ ảnh mẫu**, chọn hàng Khách 4. Bấm ngưỡng 0,10 và 0,60 để xem quyết định thay đổi. Mở mục 3 hồ sơ đăng ký để xem các góc chụp.
 2. Vệt sáng khi chọn hàng giúp hướng mắt tới ảnh đang xem. Khi chạy lại hoặc so khớp, khung quét thể hiện trạng thái xử lý. Đây là hiệu ứng giao diện, không phát hiện người thật hoặc chống giả mạo. Bật tùy chọn giảm chuyển động của hệ điều hành để tắt hoạt ảnh.
-3. Trong **Ảnh của bạn**, xác nhận sự đồng ý, thêm ảnh bằng tệp hoặc camera, kiểm tra nhãn ảnh cuối rồi bấm **So khớp ảnh cuối**. Bấm dấu × để bỏ từng ảnh. Chuyển về ảnh mẫu, bỏ xác nhận hoặc bấm **Xóa và tắt camera** sẽ dừng camera và bỏ ảnh đã chọn.
+3. Trong **Ảnh của bạn**, xác nhận sự đồng ý, thêm ảnh bằng tệp hoặc camera, kiểm tra nhãn ảnh cuối rồi bấm **So khớp khuôn mặt**. Bấm dấu × để bỏ từng ảnh. Chuyển về ảnh mẫu hoặc bấm **Làm mới** sẽ dừng camera và bỏ ảnh đã chọn.
 
 ## Cách đọc demo
 
-- **Ảnh người thật** dùng 16 ảnh của 7 người đầu theo mã tăng dần. Ba người đầu mỗi người có ba ảnh đăng ký (chính diện, nghiêng trái, nghiêng phải, cùng biểu cảm trung tính). Bảy ảnh cười chính diện dùng để thử, gồm ba người đã đăng ký và bốn khách. Mỗi lần bấm Chạy lại mô hình, máy thực hiện lại suy luận. Thanh trượt áp dụng lại ngưỡng trên các điểm vừa tính.
-- **Ảnh của bạn** so khớp với một hồ sơ tạm. Sau khi được người trong ảnh đồng ý, chọn hoặc chụp 3–5 ảnh đăng ký khác nhau rồi thêm 1 ảnh thử riêng ở cuối. Chụp chính diện và hơi nghiêng, đủ sáng, mỗi ảnh một mặt. Kiểm tra thứ tự ảnh, bấm So khớp ảnh cuối. Thử lại bằng nút Xóa và tắt camera. Khi trình duyệt không hỗ trợ camera hãy chọn ảnh JPEG, PNG hoặc WebP. Ảnh được gửi đến máy chủ cục bộ và không được ứng dụng ghi ra đĩa. Chỉ dùng trên máy cá nhân. Chưa có chống giả mạo.
+- **Bộ ảnh mẫu** dùng 16 ảnh của 7 người đầu theo mã tăng dần. Ba người đầu mỗi người có ba ảnh đăng ký (chính diện, nghiêng trái, nghiêng phải, cùng biểu cảm trung tính). Bảy ảnh cười chính diện dùng để thử, gồm ba người đã đăng ký và bốn khách. Mỗi lần bấm Chạy lại mô hình, máy thực hiện lại suy luận. Thanh trượt áp dụng lại ngưỡng trên các điểm vừa tính.
+- **Ảnh của bạn** so khớp với một hồ sơ tạm. Sau khi được người trong ảnh đồng ý, chọn hoặc chụp 3–5 ảnh đăng ký khác nhau rồi thêm 1 ảnh thử riêng ở cuối. Chụp chính diện và hơi nghiêng, đủ sáng, mỗi ảnh một mặt. Kiểm tra thứ tự ảnh, bấm So khớp khuôn mặt. Thử lại bằng nút Làm mới. Khi trình duyệt không hỗ trợ camera hãy chọn ảnh JPEG, PNG hoặc WebP. Ảnh được gửi đến máy chủ cục bộ và không được ứng dụng ghi ra đĩa. Chỉ dùng trên máy cá nhân. Chưa có chống giả mạo.
 - **results.json** lưu một lần đo trên Windows, Intel Core i5-14600KF, Python 3.11.17. 70 lượt đo là 7 ảnh lặp 10 vòng sau đăng ký. Đo từ trích đặc trưng tới so khớp trên 3 mẫu trong RAM. Không tính HTTP, camera hay CSDL. p50 12,16 ms, p95 41,86 ms, thông lượng tuần tự 61,36 lượt/s. Máy khác có thể cho thời gian khác.
 - Tại 0,05 có 3/4 khách bị nhận nhầm. Tại 0,10 có 1/4 khách bị nhận nhầm. Tại 0,60 cả 7 quyết định khớp nhãn. Tại 0,81 có 1/3 người đăng ký bị từ chối. Các ngưỡng minh họa không thay thế hiệu chỉnh trên camera thực tế.
 
@@ -143,6 +143,6 @@ Ngưỡng lấy theo điểm cặp khác người trên dev. Ở mỗi FAR mục
 
 - face.py chứa Engine, hàm so khớp và quy tắc quyết định.
 - samples.py tải, kiểm tra và đọc ảnh London Set. evaluate.py đo hiệu năng và xử lý cặp ảnh.
-- demo.py, index.html, face-lab.css và face-lab.js phục vụ thử nghiệm cục bộ. Các đường dẫn /sample và /verify dùng cho giao diện minh họa.
+- demo.py, index.html, face-lab.css, face-lab.js và assets/ phục vụ thử nghiệm cục bộ. Các đường dẫn /sample và /verify dùng cho giao diện minh họa.
 - calibrate.py đánh giá 1:N. model_cache.py quản lý trọng số.
 - tests/ kiểm tra logic, mô hình và giao diện tích hợp backend.

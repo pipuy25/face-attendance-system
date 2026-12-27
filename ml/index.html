@@ -1,110 +1,234 @@
 <!doctype html>
 <html lang="vi">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#080f25">
-  <title>Face Lab — Nhận diện khuôn mặt</title>
-  <link rel="stylesheet" href="/face-lab.css">
-  <script defer src="/face-lab.js"></script>
-</head>
-<body>
-  <header>
-    <nav class="wrap bar" aria-label="Chế độ thử nghiệm">
-      <div class="brand">
-        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 11V6Q3 3 6 3H11M21 3H26Q29 3 29 6V11M29 21V26Q29 29 26 29H21M11 29H6Q3 29 3 26V21M11 12v2m10-2v2M10 20Q16 26 22 20"/></svg>
-        Face Lab
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0a071e" />
+    <title>Face Lab — Nhận diện khuôn mặt</title>
+    <link rel="stylesheet" href="/face-lab.css" />
+    <script defer src="/assets/scanner.js"></script>
+    <script defer src="/face-lab.js"></script>
+  </head>
+  <body>
+    <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="scan" viewBox="0 0 24 24">
+        <path
+          d="M3 8V5a2 2 0 0 1 2-2h3m8 0h3a2 2 0 0 1 2 2v3m0 8v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M8 9v1m8-1v1m-8 5q4 4 8 0M12 9v4h-1"
+        />
+      </symbol>
+      <symbol id="album" viewBox="0 0 24 24">
+        <rect x="6" y="3" width="15" height="15" rx="3" />
+        <path d="M3 7v11a3 3 0 0 0 3 3h11M6 15l5-5 3 3 2-2 5 5" />
+        <circle cx="16.5" cy="7.5" r="1" />
+      </symbol>
+      <symbol id="camera" viewBox="0 0 24 24">
+        <path d="M8 6l2-3h4l2 3h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" />
+        <circle cx="12" cy="13" r="4" />
+      </symbol>
+      <symbol id="upload" viewBox="0 0 24 24">
+        <path d="M12 16V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" />
+      </symbol>
+      <symbol id="reset" viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 2 8M4 4v6h6" /></symbol>
+      <symbol id="tune" viewBox="0 0 24 24">
+        <path d="M3 7h3m6 0h9M3 17h10m6 0h2" />
+        <circle cx="9" cy="7" r="3" />
+        <circle cx="16" cy="17" r="3" />
+      </symbol>
+      <symbol id="protect" viewBox="0 0 24 24">
+        <path d="M12 2 3.5 6v6q0 6 8.5 10 8.5-4 8.5-10V6L12 2ZM8 12l3 3 5-6" />
+      </symbol>
+      <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6" /></symbol>
+      <symbol id="info" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 11v5m0-9v.5" />
+      </symbol>
+    </svg>
+    <header>
+      <nav class="wrap" aria-label="Chế độ thử nghiệm">
+        <div class="brand">
+          <svg><use href="#scan" /></svg>Face<span>Lab</span>
+        </div>
+        <div class="modes">
+          <button id="personal" aria-pressed="true">
+            <svg><use href="#camera" /></svg>Ảnh của bạn
+          </button>
+          <button id="london" aria-pressed="false">
+            <svg><use href="#album" /></svg>Bộ ảnh mẫu
+          </button>
+        </div>
+        <div class="system">
+          <span class="led"></span>InsightFace <span>·</span> CPU
+          <button id="help" aria-label="Hướng dẫn và thông tin" title="Hướng dẫn">
+            <svg><use href="#info" /></svg>
+          </button>
+        </div>
+      </nav>
+    </header>
+    <main class="wrap">
+      <div class="intro bar">
+        <h1>Trạm quét <span>khuôn mặt</span></h1>
+        <button id="run" aria-label="Chạy lại mô hình" hidden>
+          <svg><use href="#reset" /></svg><span>Chạy lại mô hình</span>
+        </button>
+        <button id="resetSession" title="Xóa ảnh và tắt camera">
+          <svg><use href="#reset" /></svg>Làm mới
+        </button>
       </div>
-      <div class="modes">
-        <button id="london" aria-pressed="true">Ảnh người thật</button>
-        <button id="personal" aria-pressed="false">Ảnh của bạn</button>
+      <div class="panels">
+        <section class="panel viewer" id="viewer" aria-label="Khung quét">
+          <div class="photo" id="photo">
+            <div id="hologram" aria-hidden="true">
+              <canvas id="space"></canvas><canvas id="bust"></canvas>
+            </div>
+            <img id="selected" alt="Ảnh đang xem" hidden />
+            <video id="video" muted playsinline autoplay hidden></video>
+            <div class="hud">
+              <span id="subject">Camera đang tắt</span>
+              <button id="full" aria-label="Phóng to khung quét" title="Phóng to">
+                <svg><use href="#expand" /></svg>
+              </button>
+            </div>
+            <div class="corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            <div class="beam" aria-hidden="true"></div>
+            <div class="verdict" role="status" aria-atomic="true">
+              <div>
+                <strong id="decision"></strong>
+                <p id="detail"></p>
+              </div>
+              <div class="result"><span id="flag"></span><span id="scoreRing" hidden></span></div>
+            </div>
+          </div>
+          <div class="actions" id="actions">
+            <button class="primary" id="capture" hidden>
+              <svg><use href="#camera" /></svg>Chụp ảnh
+            </button>
+            <button class="primary" id="cam">
+              <svg><use href="#camera" /></svg><span>Bật camera</span>
+            </button>
+            <button id="choose">
+              <svg><use href="#upload" /></svg>Tải ảnh lên
+            </button>
+            <button id="quickVerify" class="primary" hidden>
+              <svg><use href="#scan" /></svg>So khớp
+            </button>
+            <input type="file" id="images" accept="image/jpeg,image/png,image/webp" multiple hidden />
+          </div>
+          <p id="reply" role="status"></p>
+        </section>
+        <aside>
+          <section class="panel" id="custom" aria-labelledby="privateTitle">
+            <div class="bar">
+              <h2 id="privateTitle">
+                <svg><use href="#album" /></svg>Ảnh đăng ký
+              </h2>
+              <span id="count"></span>
+            </div>
+            <p class="muted">Chụp 3–5 ảnh cùng một người, rồi thêm 1 ảnh kiểm tra.</p>
+            <div id="tray"></div>
+            <div class="bar">
+              <h2>
+                <svg><use href="#scan" /></svg>Ảnh kiểm tra
+              </h2>
+            </div>
+            <div id="probe"></div>
+            <button id="verify" class="primary">
+              <svg><use href="#scan" /></svg><span>So khớp khuôn mặt</span>
+            </button>
+          </section>
+          <section class="panel" id="sample" aria-labelledby="resultsTitle" hidden>
+            <div class="bar">
+              <h2 id="resultsTitle">Kết quả nhận diện</h2>
+              <span id="time"></span>
+            </div>
+            <div class="metrics">
+              <div>
+                Đúng mã<strong><b id="correct">—</b> / 3</strong>
+              </div>
+              <div>
+                Nhầm khách<strong><b id="fa">—</b> / 4</strong>
+              </div>
+              <div>
+                Từ chối nhầm<strong><b id="fr">—</b> / 3</strong>
+              </div>
+            </div>
+            <div class="line captions"><span>Nhãn thật</span><span>Cosine</span><span>Kết quả</span></div>
+            <div id="rows"></div>
+            <p class="hint" id="msg" role="status"></p>
+            <details id="enrolled" hidden>
+              <summary>3 hồ sơ đăng ký · 9 ảnh</summary>
+              <div id="refs"></div>
+            </details>
+          </section>
+          <section class="panel slider">
+            <div class="bar">
+              <label for="threshold"
+                ><svg><use href="#tune" /></svg>Ngưỡng cosine</label
+              >
+              <output id="val" for="threshold">0,60</output>
+            </div>
+            <input id="threshold" type="range" min="0" max="100" value="60" aria-describedby="rule" />
+            <div class="bar presets">
+              <button data-t="5">0,05</button><button data-t="10">0,10</button>
+              <button data-t="60">0,60</button><button data-t="81">0,81</button>
+            </div>
+            <p id="rule" hidden>Chấp nhận khi điểm cosine đạt hoặc vượt ngưỡng.</p>
+          </section>
+        </aside>
       </div>
-      <div class="chip system">CPU cục bộ</div>
-    </nav>
-  </header>
-  <main class="wrap">
-    <div class="bar intro">
-      <div>
-        <h1 id="title">Đối chiếu khuôn mặt</h1>
-        <p class="muted">InsightFace <span> / </span> buffalo_sc <span> / </span> ONNX Runtime</p>
+      <footer class="bar">
+        <span
+          ><svg><use href="#protect" /></svg>Ảnh thử được xử lý trong bộ nhớ</span
+        ><span>AI220 <i></i> Vũ Anh Tuấn</span>
+      </footer>
+    </main>
+    <dialog id="permission" aria-labelledby="permTitle">
+      <h2 id="permTitle">Trước khi dùng ảnh</h2>
+      <p>
+        Face Lab gửi ảnh đến máy chạy mô hình để đối chiếu trong bộ nhớ. Khi truy cập qua Cloudflare Tunnel,
+        ảnh đi qua Cloudflare. Bản thử nghiệm chưa kiểm tra chống giả mạo.
+      </p>
+      <label class="consent"
+        ><input id="consent" type="checkbox" autocomplete="off" />Tôi có sự đồng ý của người trong ảnh để thử
+        nhận diện.</label
+      >
+      <div class="actions">
+        <button id="cancel">Hủy</button><button id="continue" class="primary" disabled>Tiếp tục</button>
       </div>
-      <button class="primary" id="run">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7L20 9m0-6v6h-6"/></svg>
-        <span>Chạy lại mô hình</span>
+    </dialog>
+    <dialog id="guide" aria-labelledby="guideTitle">
+      <h2 id="guideTitle">Dùng Face Lab</h2>
+      <p>
+        <b>Ảnh của bạn · 1:1</b><br />Thêm 3–5 ảnh đăng ký từ các góc khác nhau, sau đó thêm ảnh kiểm tra. Từ
+        ảnh thứ 4, ảnh cuối luôn là ảnh kiểm tra. Mỗi ảnh cần có đúng một khuôn mặt. Bấm Làm mới để xóa ảnh và
+        tắt camera.
+      </p>
+      <p>
+        <b>Bộ ảnh mẫu · 1:N</b><br />Chọn từng hàng để xem kết quả tìm kiếm trong 3 hồ sơ. Ngưỡng càng cao,
+        điều kiện nhận diện càng khắt khe. Điểm cosine đo độ tương đồng giữa hai vector.
+      </p>
+      <p>
+        InsightFace · buffalo_sc · ONNX Runtime · CPU<br />Hình 3D minh họa từ bài trình chiếu của nhóm, dựa
+        trên lưới Google MediaPipe.
+      </p>
+      <p>
+        Ảnh từ
+        <a href="https://doi.org/10.6084/m9.figshare.5047666.v5" target="_blank" rel="noreferrer"
+          >Face Research Lab London Set</a
+        >
+        của Lisa DeBruine và Benedict Jones,
+        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>.
+        Mã NV dùng cho minh họa.
+      </p>
+      <form method="dialog"><button class="primary">Đóng</button></form>
+    </dialog>
+    <template id="item">
+      <button class="line item">
+        <span class="identity"><img alt="" /><b></b></span>
+        <span class="bar"
+          ><span class="scale"><i></i></span><span class="score"></span
+        ></span>
+        <span class="badge"></span>
       </button>
-    </div>
-    <div class="panels">
-      <section class="panel viewer" id="viewer" aria-label="Ảnh kiểm tra và ngưỡng">
-        <div class="bar"><h2 id="subject">Ảnh kiểm tra</h2><span class="badge" id="flag">Đang tải</span></div>
-        <div class="photo" id="photo">
-          <svg class="placeholder" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="35" r="18"/><path d="M16 82a32 27 0 0 1 64 0"/></svg>
-          <img id="selected" alt="Ảnh kiểm tra đã chọn" hidden>
-          <video id="video" muted playsinline autoplay hidden></video>
-          <div class="corners" aria-hidden="true"></div>
-          <div class="beam" aria-hidden="true"></div>
-        </div>
-        <div class="verdict" role="status" aria-atomic="true">
-          <strong id="decision">Đang chuẩn bị ảnh</strong>
-          <p id="detail" class="muted">Đang kết nối với mô hình…</p>
-        </div>
-        <button id="capture" class="primary" hidden>Chụp ảnh</button>
-        <div class="slider">
-          <div class="bar">
-            <label for="threshold">Ngưỡng cosine</label>
-            <output id="val" for="threshold">0,60</output>
-          </div>
-          <input id="threshold" type="range" min="0" max="100" value="60" aria-describedby="rule">
-          <div class="bar presets">
-            <button data-t="5">0,05</button>
-            <button data-t="10">0,10</button>
-            <button data-t="60">0,60</button>
-            <button data-t="81">0,81</button>
-          </div>
-          <p id="rule" class="hint">Chấp nhận khi điểm cosine đạt hoặc vượt ngưỡng.</p>
-        </div>
-      </section>
-      <section class="panel" id="sample" aria-labelledby="resultsTitle">
-        <div class="bar"><h2 id="resultsTitle">Kết quả nhận diện</h2><span class="muted" id="time"></span></div>
-        <div class="metrics">
-          <div><span>Đúng mã</span><strong><b id="correct">—</b> / 3</strong></div>
-          <div><span>Nhầm khách</span><strong><b id="fa">—</b> / 4</strong></div>
-          <div><span>Từ chối nhầm</span><strong><b id="fr">—</b> / 3</strong></div>
-        </div>
-        <div class="line captions"><span>Nhãn thật</span><span>Điểm cosine</span><span>Quyết định</span></div>
-        <div id="rows"></div>
-        <p class="hint" id="msg" role="status"></p>
-        <details id="enrolled" hidden>
-          <summary>3 hồ sơ đăng ký · 9 ảnh</summary>
-          <div id="refs"></div>
-        </details>
-      </section>
-      <section class="panel" id="custom" aria-labelledby="privateTitle" hidden>
-        <div class="bar"><h2 id="privateTitle">So khớp một người</h2><button id="clear">Xóa và tắt camera</button></div>
-        <p>Thêm 3–5 ảnh đăng ký khác nhau của cùng một người, rồi thêm một ảnh kiểm tra ở cuối. Mỗi ảnh chỉ nên có một khuôn mặt.</p>
-        <label class="consent"><input id="consent" type="checkbox" autocomplete="off"> Tôi có sự đồng ý của người trong ảnh để thử nhận diện.</label>
-        <div class="actions">
-          <button id="choose">Chọn ảnh</button>
-          <input type="file" id="images" accept="image/jpeg,image/png,image/webp" multiple hidden>
-          <button id="cam">Bật camera</button>
-        </div>
-        <div class="bar"><h3>Ảnh đã chọn</h3><span class="muted" id="count">0 / 6</span></div>
-        <div id="tray"></div>
-        <p id="reply" role="status"></p>
-        <button id="verify" class="primary">So khớp ảnh cuối</button>
-        <p class="hint">Ảnh được xử lý trên máy này và không ghi ra đĩa. Bản thử nghiệm chưa kiểm tra chống giả mạo.</p>
-      </section>
-    </div>
-    <footer>
-      <span>AI220 &nbsp; / &nbsp; Vũ Anh Tuấn</span>
-      <p>Ảnh nghiên cứu từ <a href="https://doi.org/10.6084/m9.figshare.5047666.v5" target="_blank" rel="noreferrer">Face Research Lab London Set</a> của Lisa DeBruine và Benedict Jones, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>. Mã NV chỉ dùng minh họa. Điểm cosine biểu thị độ tương đồng, không phải xác suất nhận đúng.</p>
-    </footer>
-  </main>
-  <template id="item">
-    <button class="line item">
-      <span class="identity"><img alt=""><b></b></span>
-      <span class="bar"><span class="scale"><i></i></span><span class="score"></span></span>
-      <span class="badge"></span>
-    </button>
-  </template>
-</body>
+    </template>
+  </body>
 </html>

@@ -10,6 +10,7 @@ from time import perf_counter
 import numpy as np
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.staticfiles import StaticFiles
 from PIL import Image, ImageOps, UnidentifiedImageError
 from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
@@ -27,6 +28,7 @@ async def lifespan(app):
 
 
 app = FastAPI(title="Face Lab", lifespan=lifespan, docs_url=None, redoc_url=None)
+app.mount("/assets", StaticFiles(directory=ROOT / "assets"), name="assets")
 app.add_middleware(
     TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"]
 )

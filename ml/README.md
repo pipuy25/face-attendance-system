@@ -111,10 +111,11 @@ Backend giải mã JPEG/PNG, lưu mẫu vào pgvector kèm `face.MODEL_ID` (`buf
 
 Từ thư mục gốc, chạy `python -m ml.model_cache` để chuẩn bị trọng số. Mặc định cache nằm ở `ml/.cache`. Có thể trỏ `FACE_MODEL_CACHE` tới thư mục khác. Chương trình kiểm tra SHA-256 của hai tệp ONNX trong `buffalo_sc/`, sau đó mới tìm `buffalo_sc.zip` nếu cần khôi phục. Khi thiếu ZIP hợp lệ, chương trình tải lại từ bản phát hành đã ghim. Đặt `FACE_MODEL_OFFLINE=1` để dừng và báo lỗi nếu không khôi phục được từ máy. Cờ này chỉ áp dụng cho trọng số.
 
-`docker compose up --build` dùng một bước build riêng cho trọng số. Khi chưa có cache Docker, có thể cấp trực tiếp ZIP chính thức đã lưu ở máy bằng BuildKit. Ví dụ dưới đây dùng vị trí mặc định và kiểm tra khởi động trong container không có mạng.
+`docker compose up --build` dùng một bước build riêng cho trọng số. Để dùng lại hai tệp ONNX đã xác minh trên máy, cấp thư mục chứa chúng qua [build context có tên của Docker](https://docs.docker.com/reference/cli/docker/buildx/build/#build-context). Docker kiểm tra lại SHA-256 trong image. Ví dụ dưới đây dùng vị trí mặc định và kiểm tra khởi động trong container không có mạng.
 
 ~~~bash
-docker build -f backend/Dockerfile --secret id=buffalo_sc_zip,src=ml/.cache/buffalo_sc.zip -t backend .
+python -m ml.model_cache
+docker build -f backend/Dockerfile --build-context face-weights=ml/.cache/buffalo_sc -t backend .
 docker run --rm --network none backend python -c "from app.recognizer import InsightFaceRecognizer; print(InsightFaceRecognizer.load().version)"
 ~~~
 

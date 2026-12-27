@@ -52,7 +52,7 @@ jobs:
       - name: Build with verified weights
         run: |
           docker build -f backend/Dockerfile -t backend \
-            --secret id=buffalo_sc_zip,src=ml/.cache/buffalo_sc.zip .
+            --build-context face-weights=ml/.cache/buffalo_sc .
       - name: Check ML contract and load the real adapter without network
         run: |
           docker run --rm --network none -e RUN_OFFLINE_ADAPTER=1 \

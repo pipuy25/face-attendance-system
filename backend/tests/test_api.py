@@ -126,8 +126,8 @@ def test_simultaneous_requests_create_one_event(client, add_employee, check):
 @pytest.mark.parametrize(
     ("image", "reason"),
     [
-        ("FAKE:NV001:0.49", "unknown"),  # ngay dưới ngưỡng
-        ("FAKE:NV001:0.5", "ok"),  # đúng bằng ngưỡng
+        ("FAKE:NV001:0.5999", "unknown"),  # ngay dưới ngưỡng
+        ("FAKE:NV001:0.60", "ok"),  # đúng bằng ngưỡng
         ("FAKE:NV999:0.99", "unknown"),  # ML trả mã không có trong CSDL
         ("FAKE:no_face", "no_face"),
         ("FAKE:multiple_faces", "multiple_faces"),
@@ -139,7 +139,7 @@ def test_every_attempt_is_logged(client, add_employee, check, image, reason):
     assert result["reason"] == reason
     [log] = get_logs(client)
     assert (log["id"], log["reason"]) == (result["log_id"], reason)
-    assert log["threshold"] == 0.5
+    assert log["threshold"] == 0.60
 
 
 # ---------- Admin đối chiếu ----------

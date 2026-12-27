@@ -26,6 +26,16 @@ MESSAGES = {
 }
 
 
+# Lỗi của bộ ảnh đăng ký; mã lỗi do ml.face trả về
+ENROLL_MESSAGES = {
+    "no_face": "Có ảnh không thấy khuôn mặt",
+    "multiple_faces": "Có ảnh chứa nhiều khuôn mặt",
+    "small_face": "Khuôn mặt quá nhỏ, hãy chụp gần hơn",
+    "duplicate": "Có ảnh bị trùng, hãy chụp các ảnh khác nhau",
+    "inconsistent": "Các ảnh không giống cùng một người, hãy chụp lại",
+}
+
+
 class ReviewError(Exception):
     """Yêu cầu đối chiếu không hợp lệ."""
 
@@ -89,7 +99,7 @@ def check_attendance(
 ) -> CheckResult:
     # 1. Gọi ML và đo thời gian
     started = time.perf_counter()
-    face = recognizer.recognize(image)
+    face = recognizer.recognize(db, image)
     latency = time.perf_counter() - started
 
     # 2. So điểm với ngưỡng để ra kết quả nhận diện

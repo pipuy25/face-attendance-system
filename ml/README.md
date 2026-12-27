@@ -37,7 +37,7 @@ python -m ml.evaluate
 python -m ml.demo
 ~~~
 
-Khi bỏ RUN_FACE_MODEL, pytest chạy 18 ca logic và bỏ qua 9 ca tích hợp. Bộ CI gốc chỉ chạy pytest trong backend. Nhóm có thể thêm bước cài ml/requirements.txt và chạy python -m pytest ml/tests từ thư mục gốc. Để chạy tích hợp trên CI, cần cho phép tải dữ liệu Figshare và trọng số chính thức và đặt RUN_FACE_MODEL=1.
+Mặc định, `python -m pytest ml/tests -q` chỉ chạy kiểm thử không cần mạng hoặc trọng số. Đặt `RUN_FACE_MODEL=1` để kiểm tra thêm trên London Set. Đặt `RUN_OFFLINE_ADAPTER=1` để thử nạp mô hình thật trong backend với cache có sẵn. Nếu chạy trực tiếp từ gốc dự án, bước này cần cả thư viện backend và ML, cùng `PYTHONPATH=backend`. CI chạy bước này trong container không có mạng, không tải bộ ảnh.
 
 ## Nguồn ảnh và quyền riêng tư
 
@@ -49,7 +49,7 @@ Khi mở trang, trình chạy lấy các tệp ZIP neutral_front, neutral_left_3
 
 Giao diện nền xanh đêm lấy cảm hứng từ [Vision UI Dashboard](https://www.creative-tim.com/product/vision-ui-dashboard-react) và luồng xác nhận của [MYID](https://dribbble.com/shots/26460625-MYID-Face-Recognition-Attendance-Mobile-App-Design). HTML, CSS và JavaScript được viết riêng cho mô-đun này. FastAPI phục vụ các tệp cục bộ, không yêu cầu Node.js, CDN hay tải phông chữ ngoài.
 
-1. Trong **Ảnh người thật**, chọn hàng Khách 4. Bấm ngưỡng 0,10 và 0,70 để xem quyết định thay đổi. Mở mục 3 hồ sơ đăng ký để xem các góc chụp.
+1. Trong **Ảnh người thật**, chọn hàng Khách 4. Bấm ngưỡng 0,10 và 0,60 để xem quyết định thay đổi. Mở mục 3 hồ sơ đăng ký để xem các góc chụp.
 2. Vệt sáng khi chọn hàng giúp hướng mắt tới ảnh đang xem. Khi chạy lại hoặc so khớp, khung quét thể hiện trạng thái xử lý. Đây là hiệu ứng giao diện, không phát hiện người thật hoặc chống giả mạo. Bật tùy chọn giảm chuyển động của hệ điều hành để tắt hoạt ảnh.
 3. Trong **Ảnh của bạn**, xác nhận sự đồng ý, thêm ảnh bằng tệp hoặc camera, kiểm tra nhãn ảnh cuối rồi bấm **So khớp ảnh cuối**. Bấm dấu × để bỏ từng ảnh. Chuyển về ảnh mẫu, bỏ xác nhận hoặc bấm **Xóa và tắt camera** sẽ dừng camera và bỏ ảnh đã chọn.
 
@@ -57,8 +57,8 @@ Giao diện nền xanh đêm lấy cảm hứng từ [Vision UI Dashboard](https
 
 - **Ảnh người thật** dùng 16 ảnh của 7 người đầu theo mã tăng dần. Ba người đầu mỗi người có ba ảnh đăng ký (chính diện, nghiêng trái, nghiêng phải, cùng biểu cảm trung tính). Bảy ảnh cười chính diện dùng để thử, gồm ba người đã đăng ký và bốn khách. Mỗi lần bấm Chạy lại mô hình, máy thực hiện lại suy luận. Thanh trượt áp dụng lại ngưỡng trên các điểm vừa tính.
 - **Ảnh của bạn** so khớp với một hồ sơ tạm. Sau khi được người trong ảnh đồng ý, chọn hoặc chụp 3–5 ảnh đăng ký khác nhau rồi thêm 1 ảnh thử riêng ở cuối. Chụp chính diện và hơi nghiêng, đủ sáng, mỗi ảnh một mặt. Kiểm tra thứ tự ảnh, bấm So khớp ảnh cuối. Thử lại bằng nút Xóa và tắt camera. Khi trình duyệt không hỗ trợ camera hãy chọn ảnh JPEG, PNG hoặc WebP. Ảnh được gửi đến máy chủ cục bộ và không được ứng dụng ghi ra đĩa. Chỉ dùng trên máy cá nhân. Chưa có chống giả mạo.
-- **results.json** lưu một lần đo trên Windows, Intel Core i5-14600KF, Python 3.11.17. 70 lượt đo là 7 ảnh lặp 10 vòng sau đăng ký. Đo từ trích đặc trưng tới so khớp trên 3 mẫu trong RAM. Không tính HTTP, camera hay CSDL. p50 13,53 ms, p95 40,95 ms, thông lượng tuần tự 54,38 lượt/s. Máy khác có thể cho thời gian khác.
-- Tại 0,05 có 3/4 khách bị nhận nhầm. Tại 0,10 có 1/4 khách bị nhận nhầm. Tại 0,70 cả 7 quyết định khớp nhãn. Tại 0,81 có 1/3 người đăng ký bị từ chối. Các ngưỡng minh họa không thay thế hiệu chỉnh trên camera thực tế.
+- **results.json** lưu một lần đo trên Windows, Intel Core i5-14600KF, Python 3.11.17. 70 lượt đo là 7 ảnh lặp 10 vòng sau đăng ký. Đo từ trích đặc trưng tới so khớp trên 3 mẫu trong RAM. Không tính HTTP, camera hay CSDL. p50 12,16 ms, p95 41,86 ms, thông lượng tuần tự 61,36 lượt/s. Máy khác có thể cho thời gian khác.
+- Tại 0,05 có 3/4 khách bị nhận nhầm. Tại 0,10 có 1/4 khách bị nhận nhầm. Tại 0,60 cả 7 quyết định khớp nhãn. Tại 0,81 có 1/3 người đăng ký bị từ chối. Các ngưỡng minh họa không thay thế hiệu chỉnh trên camera thực tế.
 
 ## Đánh giá 1:1 trên 95 người khác
 
@@ -71,40 +71,55 @@ Lệnh `python -m ml.evaluate` thực hiện cả demo 1:N và đánh giá cặp
 
 Kết quả FAR ở cả hai ngưỡng đều vượt mục tiêu khi đổi nhóm người. Mỗi ảnh xuất hiện trong nhiều cặp, vì vậy các phép so sánh có liên quan với nhau. Ảnh chụp trong điều kiện kiểm soát cũng chưa phản ánh ánh sáng, camera hoặc biến đổi theo ngày ở nơi làm việc. TAR 100% chỉ áp dụng cho 48 cặp cùng người trong phép thử này.
 
+## Ngưỡng chấm công 1:N
+
+**Dùng `FACE_THRESHOLD=0.60`.** Backend chấp nhận ứng viên khi điểm cosine ≥ 0,60 và tiếp tục kiểm tra quy tắc chấm công. Điểm 0,5999 bị từ chối. Nếu đã có `.env`, cập nhật dòng này, kiểm tra biến môi trường cùng tên và chạy `docker compose up -d --build backend` để áp dụng. Thay đổi ngưỡng không yêu cầu đăng ký lại.
+
+Chạy `python -m ml.calibrate` để tái lập [số liệu tổng hợp](calibration.json). Loại 7 người của Face Lab. Chia 95 người còn lại theo mã tăng dần thành hai nhóm riêng. Trong từng nhóm, đăng ký 24 người đầu bằng ba ảnh trung tính ở ba góc và dùng một ảnh cười chính diện của mỗi người để tìm trong 24 hồ sơ. Người chưa đăng ký là khách. Ghi riêng lỗi đăng ký hoặc trích xuất. Lần đo này không gặp lỗi xử lý.
+
+Trên 47 người phát triển, thử từ 0,30 đến 0,90 theo bước 0,05. Ưu tiên ít trường hợp nhận khách hoặc nhầm ID nhất, sau đó ít từ chối sai nhất. Khi hòa, chọn khoảng cách tới điểm gần ngưỡng nhất lớn hơn, rồi chọn ngưỡng cao hơn. Quy tắc này chọn **0,50**. Mốc vận hành **0,60** đòi hỏi điểm cao hơn 0,50 và cho phép nhận các điểm từ 0,60 đến dưới 0,70 mà mốc cũ loại bỏ.
+
+| Ngưỡng | Khoảng cách tới điểm gần nhất trên tập phát triển | Đúng ID trên tập kiểm tra | Từ chối đúng khách trên tập kiểm tra |
+|---|---:|---:|---:|
+| 0,50 | 0,244755 | 24/24 | 24/24 |
+| **0,60** | **0,144755** | **24/24** | **24/24** |
+| 0,70 | 0,044755 | 24/24 | 24/24 |
+
+Cả ba mốc cho kết quả giống nhau trên 48 người kiểm tra trong điều kiện kiểm soát. Khi hạ ngưỡng, nguy cơ nhận nhầm khách có thể tăng. Cần đo lại trên camera thực tế với số hồ sơ, ánh sáng và góc chụp đại diện trước khi triển khai rộng.
+
 ## Giao diện tích hợp cho backend
 
-Tạo một Engine khi khởi động mỗi tiến trình. Gọi tuần tự hoặc dùng khóa khi dùng chung một Engine như trong demo.py. Cấu hình Docker gốc chỉ sao chép backend. Khi tích hợp, nhóm cần đưa ml vào build context, cài thêm thư viện và bố trí bộ nhớ đệm mô hình.
+Nhập `from ml import face`. Dùng một Engine cho mỗi tiến trình và khóa khi dùng chung như trong [InsightFaceRecognizer](../backend/app/recognizer.py). Ảnh đầu vào là mảng BGR uint8 H × W × 3. Các vector trả về đều là float32, 512 chiều, chuẩn hóa L2.
 
-~~~python
-from dataclasses import asdict
-from ml.face import Engine, FaceError, match, MODEL_ID
-
-engine = Engine()
-
-
-def enroll_employee(employee_id, images_bgr, gallery):
-    gallery[employee_id] = engine.enroll(images_bgr)
-    return MODEL_ID
-
-
-def recognize(frame_bgr, gallery, threshold):
-    try:
-        q = engine.extract(frame_bgr)
-        return asdict(match(q, gallery, threshold))
-    except FaceError as exc:
-        return {"status": "invalid", "reason": str(exc)}
-~~~
-
-Đầu vào BGR uint8 H × W × 3. Mẫu là vector float32 chuẩn hóa L2, 512 chiều. Chỉ so sánh cùng model và cách tiền xử lý. Khi dùng pgvector, lưu vector(512) kèm phiên bản, chọn hồ sơ gần nhất và gọi ml.face.decide(employee_id, 1 - cosine_distance, threshold). Với Qdrant cấu hình Cosine, dùng trực tiếp điểm tương đồng. Nếu danh sách rỗng, trả lỗi empty_gallery. Xác minh ngưỡng ở backend, không tin quyết định phía trình duyệt.
-
-| Trường hoặc mã | Cách xử lý |
+| Lời gọi | Kết quả |
 |---|---|
-| match | employee_id là mã ứng viên đạt ngưỡng. Backend kiểm tra ca và chống ghi trùng. |
-| unknown | employee_id rỗng. Không ghi công tự động. |
-| score, threshold, model | Điểm lớn nhất, ngưỡng đã áp dụng và phiên bản mô hình. |
+| `engine = face.Engine()` | Nạp buffalo_sc trên CPU. |
+| `engine.enroll(images)` | Gộp 3–5 ảnh khác nhau của cùng người thành một vector mẫu. |
+| `engine.extract(image)` | Trích một vector từ ảnh có đúng một mặt, cạnh ngắn của hộp mặt tối thiểu 64 px. |
+| `face.match(query, gallery, threshold=0.60)` | So khớp trong RAM cho Face Lab. Gallery ánh xạ mã sang vector. Trả Decision gồm status, employee_id, score, threshold, model. Khi unknown, employee_id là None. |
+
+Backend giải mã JPEG/PNG, lưu mẫu vào pgvector kèm `face.MODEL_ID` (`buffalo_sc-v0.7-320-l2-v1`), chỉ tìm theo cùng phiên bản và trả điểm gần nhất bằng `1 - cosine_distance`. Nếu chưa có hồ sơ, adapter trả kết quả không có ứng viên. Chỉ [service.py](../backend/app/service.py) áp dụng ngưỡng cho luồng chấm công. Không gọi thêm `match` hay `decide` trong adapter.
+
+| Mã từ `str(exc)` khi bắt `face.FaceError as exc` | Cách xử lý |
+|---|---|
 | no_face, multiple_faces, small_face, bad_image | Đề nghị chụp lại. |
 | need_3_to_5, duplicate, inconsistent | Sửa bộ ảnh đăng ký. |
-| bad_vector, bad_threshold, bad_candidate | Kiểm tra chất lượng dữ liệu hoặc cấu hình. |
+| bad_vector, bad_threshold, bad_candidate | Kiểm tra dữ liệu hoặc cấu hình. |
+| empty_gallery | Đăng ký mẫu trước khi gọi match trong RAM. |
+
+## Cache buffalo_sc cho Docker và CI
+
+Từ thư mục gốc, chạy `python -m ml.model_cache` để chuẩn bị trọng số. Mặc định cache nằm ở `ml/.cache`. Có thể trỏ `FACE_MODEL_CACHE` tới thư mục khác. Chương trình kiểm tra SHA-256 của hai tệp ONNX trong `buffalo_sc/`, sau đó mới tìm `buffalo_sc.zip` nếu cần khôi phục. Khi thiếu ZIP hợp lệ, chương trình tải lại từ bản phát hành đã ghim. Đặt `FACE_MODEL_OFFLINE=1` để dừng và báo lỗi nếu không khôi phục được từ máy. Cờ này chỉ áp dụng cho trọng số.
+
+`docker compose up --build` dùng một bước build riêng cho trọng số. Để dùng lại hai tệp ONNX đã xác minh trên máy, cấp thư mục chứa chúng qua [build context có tên của Docker](https://docs.docker.com/reference/cli/docker/buildx/build/#build-context). Docker kiểm tra lại SHA-256 trong image. Ví dụ dưới đây dùng vị trí mặc định và kiểm tra khởi động trong container không có mạng.
+
+~~~bash
+python -m ml.model_cache
+docker build -f backend/Dockerfile --build-context face-weights=ml/.cache/buffalo_sc -t backend .
+docker run --rm --network none backend python -c "from app.recognizer import InsightFaceRecognizer; print(InsightFaceRecognizer.load().version)"
+~~~
+
+Image cuối chứa hai tệp ONNX trong `/opt/face-models/buffalo_sc/` và bật chế độ ngoại tuyến cho trọng số. Build vẫn cần các gói Python, thư viện hệ thống và image nền nếu chưa có sẵn. CI chỉ cache `ml/.cache/buffalo_sc.zip` theo mã băm của `ml/model_cache.py`, kiểm tra lại trước khi build và chạy thử adapter. Không commit ZIP, ONNX, ảnh, vector hoặc cache.
 
 Ghi sự kiện bằng mã nội bộ và thời gian. Không ghi ảnh hoặc embedding trong log. Mẫu sinh trắc cần hạn chế quyền truy cập, có thời hạn lưu và quy trình xóa. Dùng nhãn đã đối soát để tính tỷ lệ nhận nhầm khách và từ chối nhân viên. Theo dõi riêng lỗi sai ID và lỗi đầu vào. Không quy dữ liệu thiếu nhãn thành đúng. Không dùng ID nhân viên làm nhãn Prometheus.
 
@@ -129,5 +144,5 @@ Ngưỡng lấy theo điểm cặp khác người trên dev. Ở mỗi FAR mục
 - face.py chứa Engine, hàm so khớp và quy tắc quyết định.
 - samples.py tải, kiểm tra và đọc ảnh London Set. evaluate.py đo hiệu năng và xử lý cặp ảnh.
 - demo.py, index.html, face-lab.css và face-lab.js phục vụ thử nghiệm cục bộ. Các đường dẫn /sample và /verify dùng cho giao diện minh họa.
-- tests/test_ml.py và tests/test_model.py kiểm tra logic và tích hợp. Kiểm thử có thể hiện cảnh báo tương thích từ Starlette và scikit-image khi dùng các phiên bản đã ghim.
-- Khi ghép với dự án, chỉ chuyển mã, tài liệu và số liệu tổng hợp trong ml. Không thêm .venv, .cache, ảnh cá nhân hoặc kết quả riêng vào Git. Theo quy trình nhóm, mở PR từ nhánh feature/ml-face-recognition.
+- calibrate.py đánh giá 1:N. model_cache.py quản lý trọng số.
+- tests/ kiểm tra logic, mô hình và giao diện tích hợp backend.

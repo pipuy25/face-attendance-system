@@ -6,7 +6,7 @@
   --cyan: #61ddff;
   --mint: #70edca;
   --error: #ffb2a3;
-  --threshold: 70%;
+  --threshold: 60%;
   --surface: #0c1b37;
 }
 * { box-sizing: border-box; }

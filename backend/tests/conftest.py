@@ -55,8 +55,8 @@ def client(engine, clock, monkeypatch):
     with engine.begin() as conn:
         conn.execute(
             text(
-                "TRUNCATE attendance_events, recognition_logs, employees "
-                "RESTART IDENTITY CASCADE"
+                "TRUNCATE attendance_events, recognition_logs, face_embeddings, "
+                "employees RESTART IDENTITY CASCADE"
             )
         )
     make_session = sessionmaker(bind=engine, expire_on_commit=False)
@@ -66,7 +66,7 @@ def client(engine, clock, monkeypatch):
             yield session
 
     monkeypatch.setattr(settings, "admin_api_key", "test-key")
-    monkeypatch.setattr(settings, "face_threshold", 0.5)
+    monkeypatch.setattr(settings, "face_threshold", 0.60)
     app.dependency_overrides = {
         get_db: test_db,
         get_recognizer: FakeRecognizer,

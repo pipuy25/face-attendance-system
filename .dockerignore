@@ -1,0 +1,12 @@
+.git
+**/.env
+**/.venv
+**/.cache
+**/__pycache__
+**/node_modules
+**/tests
+ml/private
+**/*.onnx
+**/*.zip
+**/.pytest_cache
+**/.ruff_cache

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "API chấm công bằng khuôn mặt",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "paths": {
     "/health": {
@@ -37,7 +37,7 @@
           "vận hành"
         ],
         "summary": "Ready",
-        "description": "Ứng dụng đã nối được CSDL chưa.",
+        "description": "Đã nối được CSDL chưa, và đang dùng bộ nhận diện phiên bản nào.",
         "operationId": "ready_ready_get",
         "responses": {
           "200": {
@@ -345,7 +345,7 @@
           "nhân viên"
         ],
         "summary": "Enroll Face",
-        "description": "Đăng ký bằng 3-5 ảnh. ML lưu embedding; Backend không lưu ảnh gốc.",
+        "description": "Đăng ký bằng 3-5 ảnh khác nhau. Chỉ lưu vector, không lưu ảnh gốc.",
         "operationId": "enroll_face_api_v1_employees__employee_id__face_post",
         "parameters": [
           {

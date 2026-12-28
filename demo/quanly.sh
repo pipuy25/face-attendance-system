@@ -60,12 +60,28 @@ $('load').onclick=async()=>{
  }catch(e){data=[];render();$('msg').textContent=e.message}
 };
 for(const id of['start','end','grace'])$(id).onchange=render;
-$('csv').onclick=()=>{
+$('csv').onclick=async()=>{
  if(!data.length)return $('msg').textContent='Bấm Xem trước, khi có dữ liệu mới xuất được';
- const cell=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
- const lines=[['Ngày','Mã','Họ tên','Giờ vào','Giờ ra','Tổng giờ','Trạng thái'],...data.map(row)].map(r=>r.map(cell).join(','));
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv'}));
- a.download='bang-cong.csv';a.click();URL.revokeObjectURL(a.href)
+ try{
+  if(!window.ExcelJS)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';s.onload=ok;s.onerror=()=>{s.remove();no(new Error('Không tải được thư viện Excel, kiểm tra mạng'))};document.head.append(s)});
+  const vn=d=>d.split('-').reverse().join('/');
+  const days=data.map(d=>d.work_date).sort(),a1=days[0],a2=days[days.length-1];
+  const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet('Bảng công',{views:[{state:'frozen',ySplit:3}],pageSetup:{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0}});
+  [14,12,28,10,10,11,42].forEach((w,i)=>ws.getColumn(i+1).width=w);
+  ws.mergeCells('A1:G1');ws.getCell('A1').value='BẢNG CHẤM CÔNG';ws.getCell('A1').font={bold:true,size:16};
+  ws.mergeCells('A2:G2');ws.getCell('A2').value=(a1===a2?'Ngày '+vn(a1):'Từ '+vn(a1)+' đến '+vn(a2))+' · Ca '+$('start').value+' - '+$('end').value+' · Cho trễ '+$('grace').value+' phút';
+  ws.getCell('A1').alignment=ws.getCell('A2').alignment={horizontal:'center'};
+  ws.addRow(['Ngày','Mã','Họ tên','Giờ vào','Giờ ra','Tổng giờ','Trạng thái']);
+  data.forEach(d=>{const v=row(d);v[0]=new Date(v[0]+'T00:00:00Z');v[5]=v[5]===''?'':Number(v[5]);ws.addRow(v)});
+  const line={style:'thin',color:{argb:'FFB0B8C0'}},fill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}});
+  for(let r=3;r<=ws.rowCount;r++){const x=ws.getRow(r);for(let c=1;c<=7;c++){const o=x.getCell(c);
+   o.border={top:line,left:line,bottom:line,right:line};o.alignment={vertical:'middle',horizontal:r===3?'center':(c===3||c===7?'left':'center'),wrapText:c===7};
+   if(r===3){o.font={bold:true,color:{argb:'FFFFFFFF'}};o.fill=fill('FF1F4E78')}}
+   if(r>3){x.getCell(1).numFmt='dd/mm/yyyy';x.getCell(6).numFmt='0.00';const t=x.getCell(7).value;x.getCell(7).fill=fill(t==='Vắng'?'FFF8CBAD':t==='Đúng giờ'?'FFE2EFDA':'FFFFF2CC')}}
+  ws.autoFilter={from:'A3',to:{row:ws.rowCount,column:7}};
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  a.download='bang-cong_'+a1+(a1===a2?'':'_'+a2)+'.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+ }catch(e){$('msg').textContent=e.message}
 };
 </script></body></html>
 HET_HTML
